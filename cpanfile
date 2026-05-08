@@ -1,5 +1,4 @@
 requires "Git::Repository"             => 0;
-requires "Proc::ProcessTable"          => 0;
 requires "Digest::MD5"                 => 0;
 requires "Simple::Accessor"            => "1.02";
 requires "Time::HiRes"                 => 0;

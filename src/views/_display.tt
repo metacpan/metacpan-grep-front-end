@@ -15,7 +15,7 @@
 <div class="search-results">
 <% IF show_sumup %>
 <% IF query.search_in_progress %>
-  <p class="gc-notice" role="status">Search in progress: <b><% query.match.distros | html %></b> distributions and <b><% query.match.files | html %></b> files found so far. The next refresh shows more.</p>
+  <p class="gc-notice" role="status" data-search-in-progress data-refresh-seconds="5">Search in progress: <b><% query.match.distros | html %></b> distributions and <b><% query.match.files | html %></b> files found so far. <span data-refresh-countdown aria-live="off">The next refresh shows more.</span></p>
 <% ELSIF query.is_incomplete %>
   <p class="gc-summary">Found more than <b><% query.match.distros | html %></b> distributions. The search is limited to the first <b><% query.match.files | html %></b> matching files.<% IF query.time_elapsed %> (<% query.time_elapsed | html %> <% gram_sec %>)<% END %></p>
 <% ELSE %>

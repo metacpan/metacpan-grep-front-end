@@ -623,7 +623,15 @@ sub _load_cache ( $self, $cache_file ) {
     return if $self->config()->{nocache};
 
     return unless defined $cache_file && -e $cache_file;
-    return Sereal::read_sereal($cache_file);
+
+    my $data;
+    eval { $data = Sereal::read_sereal($cache_file); 1 } or do {
+        warn "Corrupt cache file $cache_file: $@";
+        unlink $cache_file;
+        return;
+    };
+
+    return $data;
 }
 
 sub _parse_and_check_query_filetype ( $self, $query_filetype, $adjusted_request={} ) {

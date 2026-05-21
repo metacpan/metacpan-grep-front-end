@@ -27,6 +27,19 @@
   IF match.blocks && match.blocks.0 && match.blocks.0.matchlines && match.blocks.0.matchlines.0;
     line = match.blocks.0.matchlines.0;
   END;
+
+  # Prism language from the file extension; Perl for every other file
+  SET prism_lang = 'perl';
+  SET file_ext = match.file.match('\.(\w+)$');
+  IF file_ext;
+    SET ext = file_ext.0.lower;
+    IF    ext == 'c' || ext == 'h' || ext == 'xs'; prism_lang = 'c';
+    ELSIF ext == 'json';                          prism_lang = 'json';
+    ELSIF ext == 'yml' || ext == 'yaml';          prism_lang = 'yaml';
+    ELSIF ext == 'js';                            prism_lang = 'javascript';
+    ELSIF ext == 'sh' || ext == 'bash';           prism_lang = 'bash';
+    END;
+  END;
 %>
   <div class="gc-result__file">
     <a href="<% link_to_distro | html %>&amp;f=<% match.file | uri | html %>" title="grep in this file"><% match.file | html %></a>
@@ -40,7 +53,7 @@
 %>
   <div class="gc-code">
 <% FOREACH codeline IN bl.code.split("\n") %>
-    <code class="gc-code__line language-perl<% is_match.$n ? ' is-match' : '' %>" data-n="<% n | html %>"><%= codeline | html_entity -%></code>
+    <code class="gc-code__line language-<% prism_lang %><% is_match.$n ? ' is-match' : '' %>" data-n="<% n | html %>"><%= codeline | html_entity -%></code>
 <% n = n + 1; END %>
   </div>
 <% END # blocks %>

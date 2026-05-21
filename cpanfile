@@ -1,5 +1,4 @@
 requires "Git::Repository"             => 0;
-requires "Gazelle"                     => 0;
 requires "Proc::ProcessTable"          => 0;
 requires "Digest::MD5"                 => 0;
 requires "Simple::Accessor"            => "1.02";
@@ -12,7 +11,6 @@ requires "Plack"                       => 0;
 requires "Plack::Middleware"           => 0;
 requires "Plack::Middleware::Deflater" => 0;
 requires "Plack::Handler::Starman"     => 0;
-requires "File::Slurp"                 => 0;
 requires "Fcntl"                       => 0;
 requires "FindBin"                     => 0;
 requires "Cpanel::JSON::XS"            => 0;

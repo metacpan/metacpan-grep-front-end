@@ -32,9 +32,15 @@
 		<!-- App JS (no jQuery dependency) -->
 		<script src="/javascripts/grepcpan.js" defer></script>
 
-		<!-- Prism.js core + Perl language + plugins -->
+		<!-- Prism.js core + language components + plugins -->
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-perl.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-c.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-json.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-yaml.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-javascript.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-markdown.min.js" defer></script>
+		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-bash.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-highlight/prism-line-highlight.min.js" defer></script>
 	</head>

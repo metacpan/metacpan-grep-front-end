@@ -25,7 +25,6 @@ use Simple::Accessor qw{
 use POSIX              qw{:sys_wait_h setsid};
 use Time::HiRes        ();
 use File::Path         ();
-use File::Slurp        ();
 use IO::Handle         ();
 use Fcntl              qw(:flock SEEK_END);
 
@@ -843,7 +842,9 @@ sub run_git_cmd_limit ( $self, %opts ) {
         }
         else {
             # return the content of our current cache from previous run
-            my @from_cache = File::Slurp::read_file($cache_file);
+            open( my $fh, '<', $cache_file ) or return [];
+            my @from_cache = <$fh>;
+            close($fh);
             chomp @from_cache;
             return \@from_cache;
         }

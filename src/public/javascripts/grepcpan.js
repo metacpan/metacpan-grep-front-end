@@ -36,6 +36,8 @@ function doGrepping() {
 
 /* Application namespace */
 var MetaCPANGrep = {
+  /* Keep in sync with the server default in config.yml
+   * (grepcpan.default_ignore_files), which the API and no-JS users rely on. */
   defaultIgnoreList: "*.PL, /t/*, ppport.h, META.*, /inc/*, /local/*, *.md, *.json, *.ya?ml, *.conf, cpanfile*, LICENSE, MANIFEST*, INSTALL, Changes, Copying, *.SKIP, *.ini, README, *.xml, *.js, .git*",
   defaultFilterList: "*.pm, *.t",
 

@@ -71,15 +71,19 @@ get '/search' => sub {
     my $page         = param('p') || 1;
     my $file         = param('f');
 
+    # no-JS users can't have JS populate qifl, so honor the checkbox server-side
+    my $use_default_ignore = param('default-excludes') ? 1 : 0;
+
     my $query        = $grep->do_search(
-        search          => $i{'q'},
-        page            => $page - 1,
-        search_distro   => $i{'qd'},  # filter on a distribution
-        search_file     => $file,
-        filetype        => $i{'qft'},
-        caseinsensitive => $qci,
-        list_files      => $i{'qls'},      # not used for now, only impact the view
-        ignore_files    => $i{'qifl'},
+        search             => $i{'q'},
+        page               => $page - 1,
+        search_distro      => $i{'qd'},  # filter on a distribution
+        search_file        => $file,
+        filetype           => $i{'qft'},
+        caseinsensitive    => $qci,
+        list_files         => $i{'qls'},      # not used for now, only impact the view
+        ignore_files       => $i{'qifl'},
+        use_default_ignore => $use_default_ignore,
     );
 
     my $nopagination = defined $file && length $file ? 1 : 0;
@@ -136,13 +140,19 @@ get '/api/search' => sub {
     my $file         = param('f');
     my $ignore_files = param('qifl');
 
+    # API callers get the common exclude rules by default: apply the server
+    # default when qifl is omitted, or when they explicitly opt in.
+    my $use_default_ignore
+        = ( !defined $ignore_files || param('default-excludes') ) ? 1 : 0;
+
     my $query = $grep->do_search(
-        search          => $q,
-        page            => $page - 1,
-        search_distro   => $qdistro,        # filter on a distribution
-        filetype        => $filetype,
-        caseinsensitive => $qci,
-        ignore_files    => $ignore_files,
+        search             => $q,
+        page               => $page - 1,
+        search_distro      => $qdistro,        # filter on a distribution
+        filetype           => $filetype,
+        caseinsensitive    => $qci,
+        ignore_files       => $ignore_files,
+        use_default_ignore => $use_default_ignore,
     );
 
     content_type 'application/json';

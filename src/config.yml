@@ -70,6 +70,10 @@ grepcpan:
       search_context:   	  5
       search_context_distro: 10
       search_context_file:   60
+   # Server-side default ignore-list, applied when a request opts into the
+   # "common exclude rules" (or an API call omits qifl). Keep this in sync with
+   # the browser copy in public/javascripts/grepcpan.js (MetaCPANGrep.defaultIgnoreList).
+   default_ignore_files: "*.PL, /t/*, ppport.h, META.*, /inc/*, /local/*, *.md, *.json, *.ya?ml, *.conf, cpanfile*, LICENSE, MANIFEST*, INSTALL, Changes, Copying, *.SKIP, *.ini, README, *.xml, *.js, .git*"
    gitrepo: '/home/toddr/metacpan-cpan-extracted'
    binaries:
       git: '/home/atoomic/bin/git'

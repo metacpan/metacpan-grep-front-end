@@ -268,6 +268,11 @@ sub do_search ( $self, %opts ) {
     $search = _sanitize_search($search);
     $opts{search} = $search;
 
+    # apply the server-side default ignore-list when the request opted in
+    $ignore_files = $self->_effective_ignore_files( $ignore_files,
+        $opts{use_default_ignore} );
+    $opts{ignore_files} = $ignore_files;
+
     # Validate regex before running git grep — invalid PCRE would silently
     # return empty results, confusing users.
     if ( my $regex_error = _validate_pcre_pattern($search) ) {
@@ -627,6 +632,20 @@ sub _parse_query_filetype ( $self, $query_filetype ) {
     return if grep {m{\.\.}} @filetypes;
 
     return \@filetypes;
+}
+
+sub default_ignore_files ($self) {
+    return $self->config()->{default_ignore_files} // '';
+}
+
+# Resolve the effective ignore-list for a request. An explicit non-empty
+# list always wins; otherwise fall back to the server default only when the
+# caller opted in (checkbox or an API call that omitted qifl). This is what
+# lets API and no-JS users match the browser's "common exclude rules".
+sub _effective_ignore_files ( $self, $ignore_files, $use_default = 0 ) {
+    return $ignore_files if defined $ignore_files && length $ignore_files;
+    return $self->default_ignore_files if $use_default;
+    return $ignore_files;
 }
 
 sub _parse_and_check_ignore_files ( $self, $ignore_files, $adjusted_request={} ) {

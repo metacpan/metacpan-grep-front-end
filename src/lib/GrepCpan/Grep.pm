@@ -231,6 +231,28 @@ sub _get_git_grep_flavor($s) {
     return q{-P};
 }
 
+# Truncate a byte string to at most $max bytes without splitting a UTF-8
+# multibyte character. git output reaches us as raw bytes; a naive
+# substr($line, 0, 250) can cut mid-codepoint and emit an invalid UTF-8
+# sequence that renders as garbage. A multibyte char is a lead byte
+# (0xC0-0xFF) followed by continuation bytes (0x80-0xBF); if the cut left an
+# incomplete sequence at the tail, drop it.
+sub _truncate_bytes_utf8_safe ( $str, $max ) {
+    return $str if length($str) <= $max;
+    my $out = substr( $str, 0, $max );
+    if ( $out =~ /([\xC0-\xFF][\x80-\xBF]*)\z/ ) {
+        my $seq  = $1;
+        my $lead = ord( substr( $seq, 0, 1 ) );
+        my $need
+            = $lead >= 0xF0 ? 4
+            : $lead >= 0xE0 ? 3
+            : $lead >= 0xC0 ? 2
+            :                 1;
+        substr( $out, -length($seq) ) = '' if length($seq) < $need;
+    }
+    return $out;
+}
+
 # Validate a search string as a PCRE pattern.
 # Returns undef if valid, or the error message if invalid.
 sub _validate_pcre_pattern($s) {
@@ -437,7 +459,7 @@ sub _do_search ( $self, %opts ) {
         $start_line //= $new_line;
         if ( length($line) > 250 )
         {    # max length autorized ( js minified & co )
-            $line = substr( $line, 0, 250 ) . '...';
+            $line = _truncate_bytes_utf8_safe( $line, 250 ) . '...';
         }
         if ( !defined $line_number || $new_line == $line_number + 1 ) {
 

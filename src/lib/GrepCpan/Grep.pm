@@ -832,14 +832,27 @@ sub run_git_cmd_limit ( $self, %opts ) {
         };    # catch any zombies we could have from previous run
 
         if ( -z $cache_file ) {    # the file is empty
-            my ( $mtime, $ctime ) = ( stat($cache_file) )[ 9, 10 ];
-            $mtime //= 0;
-            $ctime //= 0;
 
-            # return an empty cache if the file exists and is empty...
-            return [] if ( time() - $mtime < 60 * 30 );
+            # An empty raw cache file is never a completed search: a finished
+            # run always writes an END_OF_FILE_MARKER, so a real result (even
+            # an empty match set) leaves a non-empty file. An empty file means
+            # a grep child truncated it but produced no output yet -- it is
+            # either still running or it was interrupted (killed, crashed or
+            # timed out) and left the empty file behind.
+            #
+            # A grep child cannot outlive the grep_search timeout (its own
+            # alarm kills it), so once the empty file is older than that it can
+            # only be an interrupted run. Only treat a fresh empty file as
+            # "search in progress"; drop a stale one and fall through to re-run
+            # instead of caching the interrupted run as an empty result.
+            my $mtime        = ( stat($cache_file) )[9] // 0;
+            my $max_grep_age = $self->config->{timeout}->{grep_search} // 600;
 
-            # give it a second try after some time...
+            # a genuinely in-progress search: report empty (still running)
+            return [] if ( time() - $mtime < $max_grep_age );
+
+            # stale empty file from an interrupted run: drop it and re-run
+            unlink $cache_file;
         }
         else {
             # return the content of our current cache from previous run

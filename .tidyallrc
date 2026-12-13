@@ -1,16 +1,14 @@
 [PerlTidy]
-select = {lib,t,tools}/**/*.{pl,pm,t,psgi}
-select = Makefile.PL
-select = bin/app.psgi
-select = cpanfile
-ignore = t/var/**/*
-ignore = .gitignore
-ignore = cpanfile
+select = src/{lib,t}/**/*.{pl,pm,t}
+select = src/{app,bin/app}.psgi
+select = tools/*.pl
 argv = --profile=$ROOT/.perltidyrc
 
 [PerlCritic]
-select = {lib,t}/**/*.{pl,pm,t,psgi}
-ignore = t/var/**/*
+select = src/{lib,t}/**/*.{pl,pm,t}
+select = src/{app,bin/app}.psgi
+select = tools/*.pl
+argv = --profile=$ROOT/.perlcriticrc
 
 [SortLines]
 select = .gitignore

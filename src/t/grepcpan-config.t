@@ -1,5 +1,8 @@
 package main;
 
+use strict;
+use warnings;
+
 BEGIN {
     use FindBin;
     unshift @INC, $FindBin::Bin . "/lib";

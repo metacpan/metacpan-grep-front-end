@@ -129,8 +129,11 @@ only. So a merge is a release: merge only what you would ship today.
   signatures. Objects use `Simple::Accessor`, no Moose or Moo.
 - **Templates**: Template Toolkit with `<% %>` tags (`config.yml`).
 - **JavaScript**: vanilla, no framework, no jQuery in app code.
-- **Style**: `perltidy` with `.perltidyrc`, `perlcritic` with `.perlcriticrc` on the files you
-  change.
+- **Style**: `perltidy` (version 20250311) with `.perltidyrc`, `perlcritic` with `.perlcriticrc`.
+  CI (`.github/workflows/lint.yml`) runs `perlcritic` on every file and `tools/check-tidy.sh` on
+  the changed ones: a file tidy on `master`, or new, must stay tidy; a file already untidy only
+  warns. Tidy a file you change: `perltidy --profile=.perltidyrc -b -bext=/ <file>`.
+- **PR titles**: CI checks the title against Conventional Commits (lowercase subject).
 - **Tests**: `Test2::Bundle::Extended`, run by `prove`. Build fixtures with `File::Temp`; mock a git
   repository with `git init`, `git add`, `git commit`. Every bug fix carries a test that fails before
   the fix.
@@ -155,5 +158,5 @@ only. So a merge is a release: merge only what you would ship today.
   changes valid PCRE such as `\d+` (issue #41, discussed in #40; open pull requests #97 and #130).
 - `get_list_of_files_to_search` interpolates the distro filter into `qr{$distro}` without
   `quotemeta` (open pull request #105).
-- `.tidyallrc` selects `{lib,t,tools}/**`, but the code lives under `src/`, so `tidyall -a` checks
-  `tools/` only.
+- 16 of the 21 Perl files under `src/` are not tidy yet; they get tidy one by one, when a change
+  touches them.

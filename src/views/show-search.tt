@@ -5,25 +5,25 @@
     l2d_q   = search | uri;
     l2d_qd  = item.distro | uri;
     l2d_qft = qft | uri;
-    l2d_qifl = qifl | html_entity;
+    l2d_qifl = qifl | uri;
 
-    SET link_to_distro = "/search?qci=${l2d_qci}&amp;q=${l2d_q}&amp;qft=${l2d_qft}&amp;qd=${l2d_qd}&amp;qifl=${l2d_qifl}";
+    SET link_to_distro = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qifl=${l2d_qifl}";
   %>
   <div class="module-result">
     <big><strong>
-     <a href="<% link_to_distro %>"><% item.distro | html %></a>
+     <a href="<% link_to_distro | html %>"><% item.distro | html %></a>
     </strong></big>
     <div class="logged_out" style="display: inline;">
-      <a href="<% link_to_distro %>" class="favorite highlight">
-      <span><%= item.files.size %></span> <%= item.files.size <= 1 ? 'match' : 'results' %></a>
+      <a href="<% link_to_distro | html %>" class="favorite highlight">
+      <span><%= item.files.size | html %></span> <%= item.files.size <= 1 ? 'match' : 'results' %></a>
     </div>
 
   <br>
   <p class="description">
 
     <p>
-    <a href="https://metacpan.org/release/<% item.distro | uri %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
-    or <a href="https://metacpan.org/search?q=<% item.distro | uri %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
+    <a href="https://metacpan.org/release/<% item.distro | uri | html %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
+    or <a href="https://metacpan.org/search?q=<% item.distro | uri | html %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
     </p>
 
   <% FOREACH match IN item.matches %>
@@ -34,23 +34,23 @@
   END;
 %>
   <p class="description">
-    <a class="author" href="<% link_to_distro %>&amp;f=<% match.file | uri %>" title="grep on this file"><% match.file %></a>
-    <a class="author" href="https://metacpan.org/release/<% item.distro | uri %>/source/<% match.file | url %>#L<% line | uri %>" title="view on Meta::CPAN"><i class="fa-solid fa-book"></i>&nbsp;view on Meta::CPAN</a>
+    <a class="author" href="<% link_to_distro | html %>&amp;f=<% match.file | uri | html %>" title="grep on this file"><% match.file | html %></a>
+    <a class="author" href="https://metacpan.org/release/<% item.distro | uri | html %>/source/<% match.file | url | html %>#L<% line | uri | html %>" title="view on Meta::CPAN"><i class="fa-solid fa-book"></i>&nbsp;view on Meta::CPAN</a>
     <% FOREACH bl IN match.blocks %>
-    <pre class="line-numbers" data-start="<% bl.start_at %>" data-line="<% bl.matchlines.join(',') %>"><code class="language-perl"><%= bl.code | html_entity -%></code></pre>
+    <pre class="line-numbers" data-start="<% bl.start_at | html %>" data-line="<% bl.matchlines.join(',') | html %>"><code class="language-perl"><%= bl.code | html_entity -%></code></pre>
     <% END %>
   </p>
   <% END %>
 
 <% IF qd != item.distro %>
-    <a href="<% link_to_distro %>"><i class="fa-solid fa-list"></i>&nbsp;view all matches for this distribution</a><br>
+    <a href="<% link_to_distro | html %>"><i class="fa-solid fa-list"></i>&nbsp;view all matches for this distribution</a><br>
   <% IF qd && qd.length && item.matches.size %>
-    <a href="https://metacpan.org/release/<% item.distro | uri %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
-    - <a href="https://metacpan.org/search?q=<% item.distro | uri %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
+    <a href="https://metacpan.org/release/<% item.distro | uri | html %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
+    - <a href="https://metacpan.org/search?q=<% item.distro | uri | html %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
   <% END %>
 <% END %>
 
-  <span class="relatize"><% item.version %></span>
+  <span class="relatize"><% item.version | html %></span>
 <br>
 
   </div>

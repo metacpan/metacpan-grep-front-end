@@ -68,6 +68,20 @@ var MetaCPANGrep = {
     return currentValue === this.defaultIgnoreList;
   },
 
+  perlFilterList: "*.pm, *.pl, *.t, *.pod, *.PL",
+
+  /* Toggle the file-type filter between the Perl file list and empty */
+  setupPerlFilter: function() {
+    var filetypeInput = document.getElementById('search-filetype-input-results')
+      || document.getElementById('qft');
+    if (!filetypeInput) return;
+    filetypeInput.value = this.isPerlFilterList(filetypeInput.value) ? "" : this.perlFilterList;
+  },
+
+  isPerlFilterList: function(currentValue) {
+    return currentValue === this.perlFilterList;
+  },
+
   inputSelectors: [
     'ignore-files-input',
     'only-files-input',
@@ -107,6 +121,24 @@ document.addEventListener('keydown', function(e) {
 
 /* Initialize on DOM ready */
 document.addEventListener('DOMContentLoaded', function() {
+  if (document.querySelector('[data-homepage]')) MetaCPANGrep.homepageSetup();
+
+  /* Event handlers live here, not in HTML attributes, so the CSP can forbid inline script */
+  var searchForm = document.getElementById('search-form');
+  if (searchForm) {
+    searchForm.addEventListener('submit', function(e) {
+      if (!doGrepping()) e.preventDefault();
+    });
+  }
+  var perlFilter = document.getElementById('ci-perl-filter');
+  if (perlFilter) {
+    perlFilter.addEventListener('click', function() { MetaCPANGrep.setupPerlFilter(); });
+  }
+  var defaultExcludes = document.getElementById('ci-default-excludes');
+  if (defaultExcludes) {
+    defaultExcludes.addEventListener('click', function() { MetaCPANGrep.setupIgnoreList(); });
+  }
+
   MetaCPANGrep.globalSetup();
   MetaCPANGrep.updateIgnoreListCheckbox();
 

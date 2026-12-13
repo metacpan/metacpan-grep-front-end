@@ -1,8 +1,8 @@
 <% USE Math; %>
-<div class="home" style="text-align:center;">
+<div class="home" style="text-align:center;" data-homepage>
   <a href="/" class="big-logo" alt="meta::cpan"></a>
   <div class="form-section">
-    <form action="/search" id="search-form" onSubmit="return doGrepping()" class="search-form">
+    <form action="/search" id="search-form" class="search-form">
 
       <input type="hidden" name="size" id="search-size" value="20">
       <input type="hidden" name="_bb" id="cache-buster" value="<% Math.int( Math.rand(999999999) ) | html %>">
@@ -35,7 +35,7 @@
         <label></label> <!-- Empty label to maintain alignment -->
         <div>
           <label for="ci-perl-filter" style="font-weight: normal;">
-            <input type="checkbox" name="perl-filter" id="ci-perl-filter" onClick="MetaCPANGrep.setupPerlFilter(); false;">
+            <input type="checkbox" name="perl-filter" id="ci-perl-filter">
             <span>Perl files only</span>
           </label>
         </div>
@@ -46,7 +46,7 @@
         <label></label> <!-- Empty label to maintain alignment -->
         <div>
           <label for="ci-default-excludes" style="font-weight: normal;">
-            <input type="checkbox" name="default-excludes" id="ci-default-excludes" onClick="MetaCPANGrep.setupIgnoreList(); false;">
+            <input type="checkbox" name="default-excludes" id="ci-default-excludes">
             <span>use common exclude rules</span>
           </label>
         </div>
@@ -91,9 +91,3 @@
   </div>
 
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  MetaCPANGrep.homepageSetup();
-});
-</script>

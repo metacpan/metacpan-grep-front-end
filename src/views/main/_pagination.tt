@@ -18,7 +18,7 @@
     </li>
     <% ELSE %>
     <li class="">
-      <a href="<% pagination_uri( p=pagefrom - 10 ) | html %>">«</a>
+      <a href="<% pagination_uri( p=pagefrom - 10 ) %>">«</a>
     </li>
     <% END %>
     <% IF query.results.size %>
@@ -28,7 +28,7 @@
     <% ELSE %>
     <li>
     <% END %>
-      <a href="<% pagination_uri( p=p ) | html %>"><% p %></a>
+      <a href="<% pagination_uri( p=p ) %>"><% p %></a>
     </li>
     <% END %>
     <%IF disable_next_p # disable pagination » %>
@@ -37,7 +37,7 @@
     </li>
     <% ELSE %>
     <li class="">
-      <a href="<% pagination_uri( p=pagefrom + 10 ) | html %>">»</a>
+      <a href="<% pagination_uri( p=pagefrom + 10 ) %>">»</a>
     </li>
     <% END %>
     <% END # end check query.results.size %>

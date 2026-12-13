@@ -92,13 +92,13 @@
         <% IF query.search_in_progress %>
           <i class="fa-solid fa-gear fa-spin fa-2x"></i>
           <span class="sr-only">Your query is still running in background...</span>Search in progress...
-          at this time found <b><% query.match.distros %></b> distributions and <b><% query.match.files %></b> files matching your query.
+          at this time found <b><% query.match.distros | html %></b> distributions and <b><% query.match.files | html %></b> files matching your query.
           <br>Next refresh should show more results.
         <% ELSE %>
         <% IF query.is_incomplete %>
-          found more than <b><% query.match.distros %></b> distributions - <i>search limited to the first <b><% query.match.files %></b> files matching your query</i>
+          found more than <b><% query.match.distros | html %></b> distributions - <i>search limited to the first <b><% query.match.files | html %></b> files matching your query</i>
         <% ELSE %>
-          found <b><% query.match.distros %></b> distributions and <b><% query.match.files %></b> files matching your query !
+          found <b><% query.match.distros | html %></b> distributions and <b><% query.match.files | html %></b> files matching your query !
         <% END %>
 
         <% END # END of search_in_progress  %>

@@ -6,7 +6,7 @@
 <% IF search; THEN %>
 		<title><% search | html %> results from the CPAN</title>
 <% ELSIF title %>
-		<title><% title %> - grep the CPAN</title>
+		<title><% title | html %> - grep the CPAN</title>
 <% ELSE %>
 		<title>grep the CPAN — search Perl distributions with regex</title>
 <% END %>

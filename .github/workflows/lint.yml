@@ -23,7 +23,8 @@ jobs:
 
       - name: Install the lint tools
         run: |
-          sudo apt-get update -qq
+          # A broken third-party mirror on the runner must not fail the job; Ubuntu indexes still update.
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq cpanminus
           sudo cpanm --notest --quiet \
             Perl::Tidy@20250311 \

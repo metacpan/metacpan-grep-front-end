@@ -1,0 +1,64 @@
+name: Lint and checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  perl-lint:
+    name: perltidy and perlcritic
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install the lint tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cpanminus
+          sudo cpanm --notest --quiet \
+            Perl::Tidy@20250311 \
+            Perl::Critic Perl::Critic::Community Perl::Critic::Pulp Perl::Critic::Nits
+
+      - name: perltidy (changed files, ratchet)
+        if: github.event_name == 'pull_request'
+        run: tools/check-tidy.sh "origin/${{ github.base_ref }}"
+
+      - name: perlcritic (all files)
+        run: |
+          git ls-files 'src/lib/*.pm' 'src/t/*.t' 'src/bin/*.psgi' 'src/app.psgi' 'tools/*.pl' \
+            | xargs perlcritic --profile .perlcriticrc --quiet
+
+  pr-title:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          subjectPattern: ^(?![A-Z]).+$
+          subjectPatternError: "The subject starts with a lowercase letter: `fix: escape the query`."
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          extra_args: --results=verified,unknown

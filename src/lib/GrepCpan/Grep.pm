@@ -106,7 +106,7 @@ sub _build_cache($self) {
 
     return $dir if -d $dir;
 
-    File::Path::make_path( $dir, { mode => 0711, } )
+    File::Path::make_path( $dir, { mode => oct(711), } )
         or die "Failed to create $dir: $!";
     die unless -d $dir;
 

@@ -1,0 +1,159 @@
+# AGENTS.md
+
+Instructions for anyone, human or AI agent, who changes metacpan-grep-front-end. `CLAUDE.md` only
+imports this file: add or change an instruction here, never in `CLAUDE.md`. How the project uses AI
+is in [AI_POLICY.md](AI_POLICY.md); how to report a vulnerability is in [SECURITY.md](SECURITY.md).
+
+## What is this project
+
+A Perl/Dancer2 web application powering [grep.metacpan.org](https://grep.metacpan.org), a regex
+search engine for all of CPAN. It runs `git grep` against a local checkout of
+[metacpan-cpan-extracted](https://github.com/metacpan/metacpan-cpan-extracted) and presents results
+with syntax highlighting.
+
+## The repositories that work together
+
+| Repository | Role |
+|---|---|
+| [metacpan-grep-front-end](https://github.com/metacpan/metacpan-grep-front-end) | this web application |
+| [metacpan-grep-builder](https://github.com/metacpan/metacpan-grep-builder) | refreshes the extracted CPAN from a CPAN mirror |
+| [metacpan-cpan-extracted](https://github.com/metacpan/metacpan-cpan-extracted) | every latest distribution unpacked in one git repository (~20 GB); production searches it |
+| [metacpan-cpan-extracted-lite](https://github.com/metacpan/metacpan-cpan-extracted-lite) | a small extract for development and for CI |
+
+Never clone `metacpan-cpan-extracted` for development: use the lite repository, cloned next to this
+one (`../metacpan-cpan-extracted-lite`).
+
+## Quick start
+
+```bash
+# clone the lite extract next to this repository, once
+git clone https://github.com/metacpan/metacpan-cpan-extracted-lite.git ../metacpan-cpan-extracted-lite
+
+make up-dev      # development server in Docker
+make test        # full test suite in Docker
+make bash        # shell in the running container, then: prove -l -Ilib -r -v t
+```
+
+The app runs on port 3000 inside Docker, mapped to `${HOST_PORT:-8088}` on the host. A template-only
+test such as `src/t/last-search-xss.t` also runs outside Docker with `prove src/t/<file>.t` when
+`Template` and `Test2::Suite` are installed.
+
+## Architecture
+
+```
+src/
+├── app.psgi              # Plack entry point (Deflater middleware)
+├── lib/
+│   ├── grepcpan.pm       # Dancer2 app: routes, history cookie, templates
+│   └── GrepCpan/
+│       ├── Grep.pm       # core search engine (git grep, caching, forking)
+│       └── std.pm        # pragma module (strict, warnings, signatures)
+├── views/                # Template Toolkit templates, <% %> tags
+│   ├── layouts/main.tt   # HTML shell (CDN assets: Bootstrap 3, Prism.js, Font Awesome 6)
+│   ├── _display.tt       # search form + results wrapper
+│   ├── main/_last_search.tt  # "Your recent searches" panel
+│   ├── show-search.tt    # code results
+│   └── show-ls.tt        # file-list results
+├── public/
+│   ├── javascripts/grepcpan.js  # client logic (vanilla JS)
+│   └── css/grepcpan.css
+├── t/                    # test suite (Test2::Suite + prove)
+└── config.yml            # Dancer2 + app config
+tools/                    # pre-commit.pl, update-assets.pl
+deploy/, launcher/        # Travis-era scripts, not used by the current pipeline
+```
+
+### Core search flow
+
+1. **Route** (`grepcpan.pm`) receives the query params `q`, `qd`, `qft`, `qci`, `qls`, `qifl`.
+2. **Sanitization** (`_sanitize_search`) strips newlines and applies a character allowlist.
+3. **Flavor detection** (`_get_git_grep_flavor`) picks `--fixed-string` or `-P` (PCRE).
+4. **Regex validation** (`_validate_pcre_pattern`) rejects invalid PCRE before grep runs.
+5. **Cache check** (`_get_match_cache`) looks for Sereal-encoded cache files.
+6. **Fork + grep** (`run_git_cmd_limit`) forks a child that runs `git grep -l`, streams results back
+   through a pipe, and writes a raw cache file in the background.
+7. **Pagination** (`get_list_of_files_to_search`) selects the files of the current page.
+8. **Context grep** (`_do_search`) runs `git grep -C` on those files and parses the blocks.
+9. **Rendering**: the templates show the results with Prism.js highlighting.
+
+### Forking model
+
+- **Parent**: reads up to `limit` lines from the pipe, then sends `USR1` to the child.
+- **Child**: runs `git grep`, writes to the pipe and the cache file, and detaches with `setsid()`
+  after `USR1` to keep caching in the background.
+- **Worker slots**: `check_if_a_worker_is_available` takes `flock()` on numbered files to cap
+  concurrent grep processes.
+
+### Caching
+
+- Cache files live in `var/tmp/` (configurable), as Sereal (`.cache`) and raw text (`.cache.raw`).
+- The cache key is the MD5 of the git command arguments.
+- `END_OF_FILE_MARKER` marks a finished background search; `TOO_BUSY_MARKER` means every worker
+  slot is taken.
+- Bump `grepcpan.cache.version` in `config.yml` to invalidate every cache.
+
+## Configuration
+
+`src/config.yml`:
+- `grepcpan.gitrepo`: path to the extracted CPAN git repository.
+- `grepcpan.maxworkers`: concurrent grep slots (flock-controlled).
+- `grepcpan.timeout.user_search` (18 s) and `grepcpan.timeout.grep_search` (900 s).
+- `grepcpan.limit.files_per_search` (60) and `grepcpan.limit.files_git_run_bg` (2000).
+- `grepcpan.cookie.history_name` and `history_size`: the recent-searches cookie.
+
+Docker: `Dockerfile` (two stages, from `metacpan/metacpan-base`), `docker-compose.yml` plus the
+`.dev`, `.test` and `.test-setup` overrides; environment files in `config/docker-compose.*.env`.
+
+## Deployment
+
+A merge to `master` deploys. `.github/workflows/build-container.yml` builds and pushes the image,
+then `metacpan/metacpan-actions/update-deployed-tag` points the production deployment at the new
+tag; the site serves it a few minutes later. A pull request runs `.github/workflows/testsuite.yml`
+only. So a merge is a release: merge only what you would ship today.
+
+## Security rules
+
+- Every value from the request, the cookie or a search result reaches a template through a filter:
+  `| html` (or `| html_entity`) in HTML text and attributes, `| uri` inside a URL and then `| html`
+  around the whole URL in an attribute. Apply `truncate` before `html`, never after, so an entity is
+  never cut in half.
+- Never interpolate a request value into a Perl regex without `quotemeta`.
+- Run git through `Git::Repository` with a list of arguments, never through a shell string.
+- A security change carries a test that fails on the old code (see `src/t/last-search-xss.t`).
+- Report a vulnerability privately as [SECURITY.md](SECURITY.md) says, never in a public issue or
+  pull request.
+
+## Conventions
+
+- **Perl**: 5.36+ (`use v5.036` in `Grep.pm`; signatures through `GrepCpan::std`). Every sub uses
+  signatures. Objects use `Simple::Accessor`, no Moose or Moo.
+- **Templates**: Template Toolkit with `<% %>` tags (`config.yml`).
+- **JavaScript**: vanilla, no framework, no jQuery in app code.
+- **Style**: `perltidy` with `.perltidyrc`, `perlcritic` with `.perlcriticrc` on the files you
+  change.
+- **Tests**: `Test2::Bundle::Extended`, run by `prove`. Build fixtures with `File::Temp`; mock a git
+  repository with `git init`, `git add`, `git commit`. Every bug fix carries a test that fails before
+  the fix.
+- **Commits**: Conventional Commits, `type(scope): summary` with a lowercase summary
+  (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `build`, `style`, `revert`).
+- **Language**: every file, comment, commit message and pull request in English.
+- **Secrets**: `.env` is a symlink to a committed, secret-free file in `config/`. Never commit a
+  token, a key or a password.
+
+## Code quality
+
+- Keep it simple: the smallest change that solves the problem, with no speculative options.
+- Do not repeat yourself, but do not abstract before the third copy.
+- One reason to change per sub: routes in `grepcpan.pm`, search logic in `GrepCpan::Grep`.
+- A comment says what the code does now, in three lines at most; history belongs in git.
+- No dead code: delete it, git keeps it.
+- Fail loudly: never swallow an error to make a test pass.
+
+## Known issues
+
+- `_sanitize_search` (in `Grep.pm`) replaces characters outside its allowlist with `.`, which
+  changes valid PCRE such as `\d+` (issue #41, discussed in #40; open pull requests #97 and #130).
+- `get_list_of_files_to_search` interpolates the distro filter into `qr{$distro}` without
+  `quotemeta` (open pull request #105).
+- `.tidyallrc` selects `{lib,t,tools}/**`, but the code lives under `src/`, so `tidyall -a` checks
+  `tools/` only.

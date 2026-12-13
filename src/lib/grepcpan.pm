@@ -24,6 +24,24 @@ if ( $Config->{'ENV'} && $Config->{'ENV'}{'LD_LIBRARY_PATH'} ) {
 my $grep = GrepCpan::Grep->new( config => $Config );
 $grep->cache();    # create and cleanup cache directory at startup
 
+# Report-only until every page is checked clean; then rename the header to Content-Security-Policy.
+# Inline styles stay allowed: the Prism plugins set style attributes from JavaScript.
+my $CSP = join '; ',
+    q{default-src 'self'},
+    q{script-src 'self' https://cdn.jsdelivr.net},
+    q{style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'},
+    q{font-src 'self' https://cdn.jsdelivr.net},
+    q{img-src 'self' data:},
+    q{connect-src 'self'},
+    q{object-src 'none'},
+    q{base-uri 'self'},
+    q{form-action 'self'},
+    q{frame-ancestors 'self'};
+
+hook after => sub ($response) {
+    $response->header( 'Content-Security-Policy-Report-Only' => $CSP );
+};
+
 my $COOKIE_LAST_SEARCH = $Config->{'cookie'}->{'history_name'}
     or die "missing cookie:history entry";
 

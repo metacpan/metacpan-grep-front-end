@@ -1,0 +1,12 @@
+<footer class="gc-footer">
+  <div class="gc-container">
+    <div class="gc-footer__links">
+      <a href="/about">About</a>
+      <a href="/faq">FAQ</a>
+      <a href="/api">API</a>
+      <a href="/source-code">Source code</a>
+      <a href="https://metacpan.org">metacpan.org</a>
+    </div>
+    grep::metacpan searches the latest version of every CPAN distribution with <code>git grep</code>.
+  </div>
+</footer>

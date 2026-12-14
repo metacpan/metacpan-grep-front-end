@@ -4,35 +4,27 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>Error 500 - grep.metacpan.org</title>
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" crossorigin="anonymous">
-		<link rel="stylesheet" href="/css/grepcpan.css">
+		<link rel="stylesheet" href="/design-system/tokens.css">
+		<link rel="stylesheet" href="/design-system/components.css">
 		<link rel="shortcut icon" href="/static/icons/favicon.ico">
 	</head>
 	<body>
-		<nav class="navbar navbar-default" role="navigation">
-			<div class="container-fluid">
-				<ul class="nav navbar-nav">
-					<li class="active">
-						<a href="/"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;grep<img src="/static/icons/metacpan-icon.png" alt="" />cpan</a>
-					</li>
-					<li class="">
-						<a href="https://metacpan.org"><i class="fa-solid fa-up-right-from-square"></i>&nbsp;meta<img src="/static/icons/metacpan-icon.png" alt="" />cpan</a>
-					</li>
-					<li class="hidden-xs">
-						<a href="/about"><i class="fa-solid fa-circle-info"></i>&nbsp;About</a>
-					</li>
-				</ul>
+		<header class="gc-topbar">
+			<div class="gc-container gc-topbar__inner">
+				<a class="gc-topbar__brand" href="/">grep::<span>cpan</span></a>
+				<nav class="gc-topbar__nav" aria-label="Site">
+					<a href="/">Search</a>
+					<a href="/about">About</a>
+					<a href="/faq">FAQ</a>
+					<a href="https://metacpan.org">metacpan</a>
+				</nav>
 			</div>
-		</nav>
-		<div id="overlay" style="display:block; text-align:center;">
-			<div class="home">
-				<a href="/" class="big-logo"></a>
+		</header>
+		<main class="gc-container">
+			<div class="gc-hero">
+				<p class="gc-notice gc-notice--danger">Error 500: Sorry, something went wrong on our side. Please try again later.</p>
+				<p><a href="/">Back to the search</a></p>
 			</div>
-			<i class="fa-solid fa-bug fa-3x"></i>
-			<span class="sr-only">Error 500</span>
-			<p>Error 500</p>
-			<p>Something went wrong. Please try again later.</p>
-		</div>
+		</main>
 	</body>
 </html>

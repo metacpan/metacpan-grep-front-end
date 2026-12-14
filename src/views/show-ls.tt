@@ -1,39 +1,26 @@
 <% FOREACH item IN query.results %>
-<!-- beginning of module -->
+<%
+  l2d_qci  = qci | uri;
+  l2d_q    = search | uri;
+  l2d_qd   = item.distro | uri;
+  l2d_qft  = qft | uri;
+  l2d_qls  = qls | uri;
+  l2d_qifl = qifl | uri;
 
-  <%
-    l2d_qci  = qci | uri;
-    l2d_q    = search | uri;
-    l2d_qd   = item.distro | uri;
-    l2d_qft  = qft | uri;
-    l2d_qls  = qls | uri;
-    l2d_qifl = qifl | uri;
-
-    SET link_to_distro = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qls=${l2d_qls}&qifl=${l2d_qifl}";
-    SET link_withmatch = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qls=0&qifl=${l2d_qifl}";
-  %>
-  <div class="module-result">
-    <big><strong>
-     <a href="<% link_to_distro | html %>"><% item.distro | html %></a>
-    </strong></big>
-    <div class="logged_out" style="display: inline;">
-      <a href="<% link_to_distro | html %>" class="favorite highlight">
-      <span><%= item.files.size | html %></span> <%= item.files.size <= 1 ? 'match' : 'match' %></a>
-    </div>
-
-  <br>
-  <p class="description">
-
-  <% IF qd %>
-
-  <% FOREACH match IN item.matches %>
-  <p class="description">
-    <a class="author" href="<% link_withmatch | html %>&amp;f=<% match.file | uri | html_entity %>" title="grep on this file"><% match.file | html %></a>
-  </p>
-  <% END %>
-
-  <% END # fi %>
-
+  SET link_to_distro = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qls=${l2d_qls}&qifl=${l2d_qifl}";
+  SET link_withmatch = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qls=0&qifl=${l2d_qifl}";
+%>
+<article class="gc-result">
+  <div class="gc-result__head">
+    <h3 class="gc-result__name"><a href="<% link_to_distro | html %>"><% item.distro | html %></a></h3>
+    <span class="gc-badge"><% item.files.size | html %> <% item.files.size <= 1 ? 'file' : 'files' %></span>
   </div>
-
-<% END # foreach query.results %>
+<% IF qd %>
+<% FOREACH match IN item.matches %>
+  <div class="gc-result__file">
+    <a href="<% link_withmatch | html %>&amp;f=<% match.file | uri | html_entity %>" title="grep in this file"><% match.file | html %></a>
+  </div>
+<% END %>
+<% END %>
+</article>
+<% END # results %>

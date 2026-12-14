@@ -168,13 +168,21 @@ Each component is drawn once in `components.css` and shown in `gallery.html`, in
   distribution and ignore filters, the options. The filters stack below 720 px.
 - **Results** (`gc-summary`, `gc-result`, `gc-badge`): one block per distribution, its files, and
   the matched lines.
-- **File view** (`gc-file__path`, `gc-code`): the code, one `gc-code__line` per line with its
-  number in `data-n`; a matched line adds `is-match`, the matched text sits in `mark.gc-match`.
-  Prism adds the `.token` colours.
+- **File view** (`gc-file__path`, `gc-code`): a `div.gc-code` holds one
+  `code.gc-code__line.language-perl` per line, its number in `data-n`; a matched line adds
+  `is-match`. Prism colours each line on its own (`.token` classes); `mark.gc-match` marks a
+  matched word where the server knows it.
 - **Pager** (`gc-pager`): previous, numbered pages, next. The current page carries
   `aria-current="page"`, a dead arrow `aria-disabled="true"`.
 - **Notice** (`gc-notice`, `--danger`, `--success`): info, error and success messages.
 - **Footer** (`gc-footer`): links and credits.
+- **Logo** (`gc-logo`): the inline SVG of `src/views/main/_logo.tt`; the letters take the text
+  colour and the dots `--accent`, so it reads in both themes.
+- **Page body** (`gc-main`): the space between the top bar and the content.
+- **Home** (`gc-hero`): the logo, the search box and the index date, centred.
+- **Recent searches** (`gc-recent`): the last searches on one wrapping line.
+- **Text page** (`gc-prose`): About, FAQ, API and source code.
+- **Loading** (`gc-overlay`, `gc-spinner`): covers the page while a search runs.
 
 `components.css` uses tokens only: no raw colour and no raw size (a media query is the one
 exception). `tools/check-design-system.pl` checks it.

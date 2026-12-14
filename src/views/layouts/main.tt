@@ -15,45 +15,29 @@
 		<link rel="shortcut icon" href="/static/icons/favicon.ico">
 		<link rel="apple-touch-icon" sizes="152x152" href="/static/icons/apple-touch-icon.png">
 
-		<!-- Bootstrap 3 grid & base (CDN) -->
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+		<!-- Design system: tokens (light and dark), then the components -->
+		<link rel="stylesheet" href="/design-system/tokens.css">
+		<link rel="stylesheet" href="/design-system/components.css">
 
-		<!-- Font Awesome 6 (CDN, replaces local FA4) -->
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" crossorigin="anonymous">
-
-		<!-- Prism.js syntax highlighting (CDN, replaces SyntaxHighlighter) -->
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism.min.css">
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">
-		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-highlight/prism-line-highlight.min.css">
-
-		<!-- App styles -->
-		<link rel="stylesheet" href="/css/grepcpan.css">
+		<!-- Sets the saved theme before the first paint -->
+		<script src="/design-system/theme.js"></script>
 
 		<!-- App JS (no jQuery dependency) -->
 		<script src="/javascripts/grepcpan.js" defer></script>
 
-		<!-- Prism.js core + Perl language + plugins -->
+		<!-- Prism.js core + Perl language: colours each code line -->
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js" defer></script>
 		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-perl.min.js" defer></script>
-		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.js" defer></script>
-		<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-highlight/prism-line-highlight.min.js" defer></script>
 	</head>
 	<body>
 		<% INCLUDE main/_header.tt %>
-		<div id="firstcontainer" class="container-fluid">
-			<div class="row">
-				<div class="main-content col-md-12" id="main-content">
-					<% content %>
-				</div>
-			</div>
-		</div>
-		<div id="overlay" style="display:none;">
-			<div class="home" style="text-align:center;">
-				<a href="/" class="big-logo"></a>
-			</div>
-			<i class="fa-solid fa-arrows-rotate fa-spin fa-3x"></i>
-			<span class="sr-only">Loading...</span>
-			Grepping...
+		<main id="firstcontainer" class="gc-container gc-main">
+			<% content %>
+		</main>
+		<% INCLUDE main/_footer.tt %>
+		<div id="overlay" class="gc-overlay" hidden>
+			<div class="gc-spinner" aria-hidden="true"></div>
+			<p role="status">Grepping...</p>
 		</div>
 	</body>
 </html>

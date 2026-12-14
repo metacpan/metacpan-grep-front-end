@@ -16,8 +16,7 @@ These are copies: edit the files here, then run `make design-system`. CI fails w
 differs.
 
 `tools/check-raw-colours.pl` refuses a raw colour in `src/views/` and `src/public/` (CI runs
-it). A few legacy files still carry raw colours; its `%LEGACY` list names them and only
-shrinks.
+it). Every page uses the design system; no file is exempt.
 
 To change a token:
 

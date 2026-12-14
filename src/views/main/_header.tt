@@ -1,27 +1,15 @@
-<nav class="navbar navbar-default" role="navigation">
-  <div class="container-fluid">
-    <ul class="nav navbar-nav">
-      <li class="">
-        <a href="https://metacpan.org"><img src="/static/icons/metacpan-icon.png" alt="metacpan" />&nbsp;Home</a>
-      </li>
-      <li class="<% menu == 'home' || !menu ? ' active' : '' %>">
-        <a href="/"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;grep<img src="/static/icons/metacpan-icon.png" alt="" />cpan</a>
-      </li>
-      <li class="hidden-xs<% menu == 'recent' ? ' active' : '' %>">
-        <a href="https://metacpan.org/recent"><i class="fa-solid fa-clock-rotate-left"></i>&nbsp;Recent</a>
-      </li>
-      <li class="hidden-xs<% menu == 'about' ? ' active' : '' %>">
-        <a href="/about"><i class="fa-solid fa-circle-info"></i>&nbsp;About</a>
-      </li>
-      <li class="hidden-xs<% menu == 'faq' ? ' active' : '' %>">
-        <a href="/faq"><i class="fa-solid fa-circle-question"></i>&nbsp;FAQ</a>
-      </li>
-      <li class="hidden-xs<% menu == 'api' ? ' active' : '' %>">
-        <a href="/api"><i class="fa-solid fa-database"></i>&nbsp;API</a>
-      </li>
-      <li class="hidden-xs<% menu == 'gh' ? ' active' : '' %>">
-        <a href="/source-code"><i class="fa-brands fa-github"></i>&nbsp;GitHub Repos</a>
-      </li>
-    </ul>
+<header class="gc-topbar">
+  <div class="gc-container gc-topbar__inner">
+    <a class="gc-topbar__brand" href="/">grep::<span>cpan</span></a>
+    <nav class="gc-topbar__nav" aria-label="Site">
+      <a href="/"<% menu == 'home' || !menu ? ' aria-current="page"' : '' %>>Search</a>
+      <a href="https://metacpan.org/recent">Recent</a>
+      <a href="/about"<% menu == 'about' ? ' aria-current="page"' : '' %>>About</a>
+      <a href="/faq"<% menu == 'faq' ? ' aria-current="page"' : '' %>>FAQ</a>
+      <a href="/api"<% menu == 'api' ? ' aria-current="page"' : '' %>>API</a>
+      <a href="/source-code"<% menu == 'gh' ? ' aria-current="page"' : '' %>>Source code</a>
+      <a href="https://metacpan.org">metacpan</a>
+    </nav>
+    <button class="gc-theme-toggle" type="button" data-theme-toggle>Dark theme</button>
   </div>
-</nav>
+</header>

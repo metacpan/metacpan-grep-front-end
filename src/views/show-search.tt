@@ -1,59 +1,49 @@
 <% FOREACH item IN query.results %>
-<!-- beginning of module -->
-  <%
-    l2d_qci = qci | uri;
-    l2d_q   = search | uri;
-    l2d_qd  = item.distro | uri;
-    l2d_qft = qft | uri;
-    l2d_qifl = qifl | uri;
+<%
+  l2d_qci  = qci | uri;
+  l2d_q    = search | uri;
+  l2d_qd   = item.distro | uri;
+  l2d_qft  = qft | uri;
+  l2d_qifl = qifl | uri;
 
-    SET link_to_distro = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qifl=${l2d_qifl}";
-  %>
-  <div class="module-result">
-    <big><strong>
-     <a href="<% link_to_distro | html %>"><% item.distro | html %></a>
-    </strong></big>
-    <div class="logged_out" style="display: inline;">
-      <a href="<% link_to_distro | html %>" class="favorite highlight">
-      <span><%= item.files.size | html %></span> <%= item.files.size <= 1 ? 'match' : 'results' %></a>
-    </div>
-
-  <br>
-  <p class="description">
-
-    <p>
-    <a href="https://metacpan.org/release/<% item.distro | uri | html %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
-    or <a href="https://metacpan.org/search?q=<% item.distro | uri | html %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
-    </p>
-
-  <% FOREACH match IN item.matches %>
+  SET link_to_distro = "/search?qci=${l2d_qci}&q=${l2d_q}&qft=${l2d_qft}&qd=${l2d_qd}&qifl=${l2d_qifl}";
+%>
+<article class="gc-result">
+  <div class="gc-result__head">
+    <h3 class="gc-result__name"><a href="<% link_to_distro | html %>"><% item.distro | html %></a></h3>
+    <span class="gc-badge"><% item.files.size | html %> <% item.files.size <= 1 ? 'match' : 'matches' %></span>
+    <span class="gc-result__meta"><% item.version | html %></span>
+  </div>
+  <p class="gc-result__links">
+    <a href="https://metacpan.org/release/<% item.distro | uri | html %>">View release on metacpan</a>
+    <a href="https://metacpan.org/search?q=<% item.distro | uri | html %>">Search on metacpan</a>
+<% IF qd != item.distro %>
+    <a href="<% link_to_distro | html %>">All matches in this distribution</a>
+<% END %>
+  </p>
+<% FOREACH match IN item.matches %>
 <%
   SET line = 0;
   IF match.blocks && match.blocks.0 && match.blocks.0.matchlines && match.blocks.0.matchlines.0;
     line = match.blocks.0.matchlines.0;
   END;
 %>
-  <p class="description">
-    <a class="author" href="<% link_to_distro | html %>&amp;f=<% match.file | uri | html %>" title="grep on this file"><% match.file | html %></a>
-    <a class="author" href="https://metacpan.org/release/<% item.distro | uri | html %>/source/<% match.file | url | html %>#L<% line | uri | html %>" title="view on Meta::CPAN"><i class="fa-solid fa-book"></i>&nbsp;view on Meta::CPAN</a>
-    <% FOREACH bl IN match.blocks %>
-    <pre class="line-numbers" data-start="<% bl.start_at | html %>" data-line="<% bl.matchlines.join(',') | html %>"><code class="language-perl"><%= bl.code | html_entity -%></code></pre>
-    <% END %>
-  </p>
-  <% END %>
-
-<% IF qd != item.distro %>
-    <a href="<% link_to_distro | html %>"><i class="fa-solid fa-list"></i>&nbsp;view all matches for this distribution</a><br>
-  <% IF qd && qd.length && item.matches.size %>
-    <a href="https://metacpan.org/release/<% item.distro | uri | html %>"><i class="fa-solid fa-book"></i>&nbsp;<i>view release on metacpan</i></a>
-    - <a href="https://metacpan.org/search?q=<% item.distro | uri | html %>"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;<i>search on metacpan</i></a>
-  <% END %>
-<% END %>
-
-  <span class="relatize"><% item.version | html %></span>
-<br>
-
+  <div class="gc-result__file">
+    <a href="<% link_to_distro | html %>&amp;f=<% match.file | uri | html %>" title="grep in this file"><% match.file | html %></a>
+    <a href="https://metacpan.org/release/<% item.distro | uri | html %>/source/<% match.file | url | html %>#L<% line | uri | html %>" title="view on metacpan">view on metacpan</a>
   </div>
-<br>
-
-<% END # foreach query.results %>
+<% FOREACH bl IN match.blocks %>
+<%
+  SET is_match = {};
+  FOREACH ml IN bl.matchlines; is_match.$ml = 1; END;
+  SET n = bl.start_at;
+%>
+  <div class="gc-code">
+<% FOREACH codeline IN bl.code.split("\n") %>
+    <code class="gc-code__line language-perl<% is_match.$n ? ' is-match' : '' %>" data-n="<% n | html %>"><%= codeline | html_entity -%></code>
+<% n = n + 1; END %>
+  </div>
+<% END # blocks %>
+<% END # matches %>
+</article>
+<% END # results %>

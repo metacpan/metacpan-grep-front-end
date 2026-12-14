@@ -133,6 +133,9 @@ only. So a merge is a release: merge only what you would ship today.
   CI (`.github/workflows/lint.yml`) runs `perlcritic` on every file and `tools/check-tidy.sh` on
   the changed ones: a file tidy on `master`, or new, must stay tidy; a file already untidy only
   warns. Tidy a file you change: `perltidy --profile=.perltidyrc -b -bext=/ <file>`.
+- **Design**: a change a user can see starts in `design-system/` (`DESIGN.md` is the source of
+  truth). Use a token from `design-system/tokens.css` for every colour, size and space. CI runs
+  `tools/check-design-system.pl` (tokens match `DESIGN.md`, text contrast 4.5:1 in both themes).
 - **PR titles**: CI checks the title against Conventional Commits (lowercase subject).
 - **Tests**: `Test2::Bundle::Extended`, run by `prove`. Build fixtures with `File::Temp`; mock a git
   repository with `git init`, `git add`, `git commit`. Every bug fix carries a test that fails before

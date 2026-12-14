@@ -1,14 +1,10 @@
 <% IF last_searches && last_searches.size %>
-<div class="hidden-phone">
-<li class="nav-header">Your recent searches</li>
-<li>
-  <div>
-    <ul style="padding: 0px;">
-      <% FOREACH search in last_searches %>
-      <li><a href="/search?<% search.query_string | html %>" title="<% search.display | html_entity %>"><% search.display | truncate(20, "...") | html %></a>
-      <% END %>
-    </ul>
-  </div>
-</li>
-</div>
+<nav class="gc-recent" aria-label="Recent searches">
+  <h2>Your recent searches:</h2>
+  <ul>
+    <% FOREACH search in last_searches %>
+    <li><a href="/search?<% search.query_string | html %>" title="<% search.display | html_entity %>"><% search.display | truncate(20, "...") | html %></a></li>
+    <% END %>
+  </ul>
+</nav>
 <% END %>

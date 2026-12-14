@@ -130,7 +130,15 @@
         <a href="/search?q=Mojo%3A%3ABase&amp;qd=Mojolicious&amp;f=lib%2FMojo%2FUserAgent.pm">lib/Mojo/UserAgent.pm</a>
         <a href="https://metacpan.org/release/Mojolicious/source/lib/Mojo/UserAgent.pm#L2">view on metacpan</a>
       </div>
-<pre class="gc-code"><code><span class="gc-code__line" data-n="1"><span class="token keyword">package</span> Mojo::UserAgent<span class="token punctuation">;</span></span><span class="gc-code__line is-match" data-n="2"><span class="token keyword">use</span> <mark class="gc-match">Mojo::Base</mark> <span class="token string">'Mojo::EventEmitter'</span><span class="token punctuation">;</span></span><span class="gc-code__line" data-n="3"></span><span class="gc-code__line" data-n="4"><span class="token comment"># "Fry: Since when is the Internet about robbing people of their privacy?"</span></span><span class="gc-code__line" data-n="5"><span class="token keyword">use</span> Mojo::IOLoop<span class="token punctuation">;</span></span><span class="gc-code__line" data-n="6"><span class="token keyword">has</span> <span class="token variable">connect_timeout</span> =&gt; <span class="token keyword">sub</span> { <span class="token variable">$ENV</span>{MOJO_CONNECT_TIMEOUT} || <span class="token number">10</span> }<span class="token punctuation">;</span></span><span class="gc-code__line" data-n="7"><span class="token keyword">sub</span> <span class="token function">start</span> { <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$tx</span>, <span class="token variable">$cb</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> }</span></code></pre>
+<div class="gc-code">
+<code class="gc-code__line language-perl" data-n="1"><span class="token keyword">package</span> Mojo::UserAgent<span class="token punctuation">;</span></code>
+<code class="gc-code__line language-perl is-match" data-n="2"><span class="token keyword">use</span> <mark class="gc-match">Mojo::Base</mark> <span class="token string">'Mojo::EventEmitter'</span><span class="token punctuation">;</span></code>
+<code class="gc-code__line language-perl" data-n="3"></code>
+<code class="gc-code__line language-perl" data-n="4"><span class="token comment"># "Fry: Since when is the Internet about robbing people of their privacy?"</span></code>
+<code class="gc-code__line language-perl" data-n="5"><span class="token keyword">use</span> Mojo::IOLoop<span class="token punctuation">;</span></code>
+<code class="gc-code__line language-perl" data-n="6"><span class="token keyword">has</span> <span class="token variable">connect_timeout</span> =&gt; <span class="token keyword">sub</span> { <span class="token variable">$ENV</span>{MOJO_CONNECT_TIMEOUT} || <span class="token number">10</span> }<span class="token punctuation">;</span></code>
+<code class="gc-code__line language-perl" data-n="7"><span class="token keyword">sub</span> <span class="token function">start</span> { <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$tx</span>, <span class="token variable">$cb</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> }</code>
+</div>
     </article>
     <article class="gc-result">
       <div class="gc-result__head">
@@ -144,7 +152,43 @@
   <section class="gallery-section">
     <h2>File view</h2>
     <nav class="gc-file__path" aria-label="File"><a href="/search?qd=Mojolicious">Mojolicious</a><span>/</span><span>lib</span><span>/</span><span>Mojo</span><span>/</span><span>UserAgent.pm</span></nav>
-<pre class="gc-code"><code><span class="gc-code__line" data-n="118"><span class="token keyword">sub</span> <span class="token function">_finish</span> {</span><span class="gc-code__line is-match" data-n="119">  <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$id</span>, <span class="token variable">$close</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> <span class="token comment"># <mark class="gc-match">close</mark> the connection</span></span><span class="gc-code__line" data-n="120">  <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span></span><span class="gc-code__line" data-n="121">}</span></code></pre>
+<div class="gc-code">
+<code class="gc-code__line language-perl" data-n="118"><span class="token keyword">sub</span> <span class="token function">_finish</span> {</code>
+<code class="gc-code__line language-perl is-match" data-n="119">  <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$id</span>, <span class="token variable">$close</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> <span class="token comment"># <mark class="gc-match">close</mark> the connection</span></code>
+<code class="gc-code__line language-perl" data-n="120">  <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span></code>
+<code class="gc-code__line language-perl" data-n="121">}</code>
+</div>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Recent searches</h2>
+    <nav class="gc-recent" aria-label="Recent searches">
+      <h2>Your recent searches:</h2>
+      <ul>
+        <li><a href="/search?q=Mojo%3A%3ABase">Mojo::Base</a></li>
+        <li><a href="/search?q=use+v5.36">use v5.36</a></li>
+        <li><a href="/search?q=%5Cbsay%5Cb">\bsay\b</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Text page</h2>
+    <article class="gc-prose">
+      <h1>About grep::metacpan</h1>
+      <p>grep::metacpan searches the latest version of every CPAN distribution with <code>git grep</code>.</p>
+      <h2>Using the API</h2>
+      <ul>
+        <li><b>q:</b> the regular expression (required)</li>
+        <li><b>qd:</b> the distribution filter (optional)</li>
+      </ul>
+      <pre>curl 'https://grep.metacpan.org/api/search?q=test'</pre>
+    </article>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Loading</h2>
+    <div class="gc-spinner" aria-hidden="true"></div>
   </section>
 
   <section class="gallery-section">

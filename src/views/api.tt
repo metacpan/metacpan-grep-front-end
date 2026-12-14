@@ -1,5 +1,5 @@
-<div class="content about anchors">
-<h1 id="aboutmetacpan"><a href="#aboutmetacpan" class="anchor"><span class="fa-solid fa-bookmark"></span></a>API 101</h1>
+<article class="gc-prose">
+<h1 id="aboutmetacpan">API 101</h1>
 
 <p>
 The API is currently in its first version and very naive / limited, but it exists...
@@ -150,4 +150,4 @@ Some API queries samples:
 This is not designed on the same architecture than fastapi.metacpan.org...
 </p>
 
-</div>
+</article>

@@ -15,10 +15,7 @@ function doGrepping() {
   var container = document.getElementById('firstcontainer');
   var overlay = document.getElementById('overlay');
   if (container) container.style.display = 'none';
-  if (overlay) {
-    overlay.style.display = 'block';
-    overlay.style.opacity = '1';
-  }
+  if (overlay) overlay.hidden = false;
 
   /* Find the form and defer submission so the browser can paint first */
   var form = document.getElementById('search-form')
@@ -72,8 +69,7 @@ var MetaCPANGrep = {
 
   /* Toggle the file-type filter between the Perl file list and empty */
   setupPerlFilter: function() {
-    var filetypeInput = document.getElementById('search-filetype-input-results')
-      || document.getElementById('qft');
+    var filetypeInput = document.getElementById('qft');
     if (!filetypeInput) return;
     filetypeInput.value = this.isPerlFilterList(filetypeInput.value) ? "" : this.perlFilterList;
   },

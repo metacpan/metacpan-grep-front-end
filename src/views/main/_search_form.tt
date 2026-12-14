@@ -1,0 +1,20 @@
+<form action="/search" id="search-form" class="gc-search" role="search">
+<% IF home %>
+  <input type="hidden" name="size" id="search-size" value="20">
+  <input type="hidden" name="_bb" id="cache-buster" value="<% cache_buster | html %>">
+<% END %>
+  <label class="gc-visually-hidden" for="search-input">Perl regular expression</label>
+  <input type="text" name="q" id="search-input" class="gc-input gc-search__query" autofocus value="<% search | html_entity %>" placeholder="search with a Perl compatible regex">
+  <div class="gc-search__filters">
+    <input type="text" name="qft" id="qft" class="gc-input" value="<% qft | html_entity %>" placeholder="*.pm, *.t" aria-label="Only in these files">
+    <input type="text" name="qd" id="qd" class="gc-input" value="<% qd | html_entity %>" placeholder="in distro like ^App-.*" aria-label="Only in these distributions">
+    <input type="text" name="qifl" id="ignore-files-input" class="gc-input" value="<% qifl | html_entity %>" placeholder="ignore files like: *.t, ppport.h" aria-label="Ignore these files">
+    <button class="gc-button" type="submit">Search</button>
+  </div>
+  <div class="gc-search__options">
+    <label class="gc-check"><input type="checkbox" name="perl-filter" id="ci-perl-filter"> Perl files only</label>
+    <label class="gc-check"><input type="checkbox" name="default-excludes" id="ci-default-excludes"> common exclude rules</label>
+    <label class="gc-check"><input type="checkbox" name="qci" id="ci-input"<% qci ? ' checked' : '' %>> case insensitive</label>
+    <label class="gc-check"><input type="checkbox" name="qls" id="ls-input"<% qls ? ' checked' : '' %>> list distributions and files</label>
+  </div>
+</form>

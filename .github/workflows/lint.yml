@@ -39,6 +39,14 @@ jobs:
           git ls-files 'src/lib/*.pm' 'src/t/*.t' 'src/bin/*.psgi' 'src/app.psgi' 'tools/*.pl' \
             | xargs perlcritic --profile .perlcriticrc --quiet
 
+  design-system:
+    name: Design system
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tokens match DESIGN.md, and every text colour reaches 4.5:1
+        run: perl tools/check-design-system.pl
+
   pr-title:
     name: PR title
     if: github.event_name == 'pull_request'

@@ -1,5 +1,5 @@
 
-.PHONY: all up-dev up-prod up test test-setup t
+.PHONY: all up-dev up-prod up test test-setup t design-system
 
 APP_ENV ?= development
 DOCKER_ENV := $(if $(filter $(APP_ENV),test-setup),test,$(APP_ENV))
@@ -38,3 +38,10 @@ test:
 
 bash:
 	docker exec -it grep-container /bin/bash
+
+# Copies the runtime files of design-system/ into src/public/ (served at /design-system/).
+# tools/check-design-system.pl fails when the copies drift.
+DESIGN_SYSTEM_FILES := tokens.css components.css theme.js
+design-system:
+	mkdir -p src/public/design-system
+	cp $(addprefix design-system/,$(DESIGN_SYSTEM_FILES)) src/public/design-system/

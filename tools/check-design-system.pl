@@ -3,12 +3,17 @@
 # Checks design-system/: DESIGN.md and tokens.css name the same colours, the two
 # dark blocks of tokens.css are equal, every text colour reaches 4.5:1 on its
 # backgrounds in both themes, components.css holds no raw colour or size and uses
-# only defined tokens, and gallery.html shows every colour. Exit 0 clean, 1 on a
+# only defined tokens, gallery.html shows every colour, and the copies in
+# src/public/design-system/ match (`make design-system`). Exit 0 clean, 1 on a
 # problem. Run from the repo root.
 
 use v5.36;
 
-my $dir = shift @ARGV // 'design-system';
+my $dir    = shift @ARGV // 'design-system';
+my $public = shift @ARGV // 'src/public/design-system';
+
+# the runtime files `make design-system` copies into src/public/
+my @RUNTIME = qw(tokens.css components.css theme.js);
 
 # text token => the background tokens it is drawn on
 my %PAIRS = (
@@ -144,6 +149,17 @@ for my $file ( [ 'components.css' => $components ],
 my %shown = map { $_ => 1 } $gallery =~ /var\(--([\w-]+)\)/g;
 push @problems, "gallery.html: no swatch for `$_`"
     for sort grep { !$shown{$_} } keys %$light;
+
+for my $file (@RUNTIME) {
+    my $copy = "$public/$file";
+    if ( !-e $copy ) {
+        push @problems, "$copy is missing: run `make design-system`";
+    }
+    elsif ( slurp($copy) ne slurp("$dir/$file") ) {
+        push @problems,
+            "$copy differs from $dir/$file: run `make design-system`";
+    }
+}
 
 say for @problems;
 say sprintf(

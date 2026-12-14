@@ -11,11 +11,13 @@ The design system of grep.metacpan.org. Start here for any change a user can see
 | `gallery.html` | Every colour, type size and component on one page. Open it in a browser; the toggle switches the theme. |
 | `screenshots/` | The gallery in both themes, desktop (1280 px) and narrow (390 px): the target look of the pages. |
 
-Planned next:
+The site serves `tokens.css`, `components.css` and `theme.js` from `src/public/design-system/`.
+These are copies: edit the files here, then run `make design-system`. CI fails when a copy
+differs.
 
-- `make design-system`: copies the runtime files into `src/public/`, with a test that fails
-  when the copy drifts.
-- A CI lint that refuses a raw colour or size in `src/views/` and `src/public/css/`.
+`tools/check-raw-colours.pl` refuses a raw colour in `src/views/` and `src/public/` (CI runs
+it). A few legacy files still carry raw colours; its `%LEGACY` list names them and only
+shrinks.
 
 To change a token:
 
@@ -24,4 +26,5 @@ To change a token:
 3. Run `perl tools/check-design-system.pl` from the repository root (CI runs it too). It also
    refuses a raw colour or size in `components.css`, an undefined token, and a colour with no
    swatch in `gallery.html`.
-4. Open `gallery.html` in both themes and refresh `screenshots/` when the look changes.
+4. Run `make design-system` to refresh the copies in `src/public/design-system/`.
+5. Open `gallery.html` in both themes and refresh `screenshots/` when the look changes.

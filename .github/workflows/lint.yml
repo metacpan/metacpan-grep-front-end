@@ -44,8 +44,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Tokens match DESIGN.md, and every text colour reaches 4.5:1
+      - name: Tokens match DESIGN.md, every text colour reaches 4.5:1, the copies match
         run: perl tools/check-design-system.pl
+      - name: No raw colour outside the design system
+        run: perl tools/check-raw-colours.pl
 
   pr-title:
     name: PR title

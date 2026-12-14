@@ -162,21 +162,30 @@ and `--bar-accent` for the active item's underline.
 
 Each component is drawn once in `components.css` and shown in `gallery.html`, in both themes:
 
-- **Top bar**: logo, site links, the theme toggle.
-- **Search box**: the query field, the distribution and file filters, the options.
-- **Results**: one block per distribution, its files, and the matched lines.
-- **File view**: the code with line numbers and the highlighted match lines.
-- **Pager**: previous, numbered pages, next.
-- **Notice**: info, error and success messages.
-- **Footer**: links and credits.
+- **Top bar** (`gc-topbar`): logo, site links, the theme toggle (`gc-theme-toggle`). The current
+  page link carries `aria-current="page"`.
+- **Search box** (`gc-search`, `gc-input`, `gc-button`, `gc-check`): the query field, the file,
+  distribution and ignore filters, the options. The filters stack below 720 px.
+- **Results** (`gc-summary`, `gc-result`, `gc-badge`): one block per distribution, its files, and
+  the matched lines.
+- **File view** (`gc-file__path`, `gc-code`): the code, one `gc-code__line` per line with its
+  number in `data-n`; a matched line adds `is-match`, the matched text sits in `mark.gc-match`.
+  Prism adds the `.token` colours.
+- **Pager** (`gc-pager`): previous, numbered pages, next. The current page carries
+  `aria-current="page"`, a dead arrow `aria-disabled="true"`.
+- **Notice** (`gc-notice`, `--danger`, `--success`): info, error and success messages.
+- **Footer** (`gc-footer`): links and credits.
+
+`components.css` uses tokens only: no raw colour and no raw size (a media query is the one
+exception). `tools/check-design-system.pl` checks it.
 
 ## 6. Themes
 
 - Light values sit on `:root`.
 - Dark values apply with `@media (prefers-color-scheme: dark)` unless `<html data-theme="light">`,
   and always with `<html data-theme="dark">`.
-- The toggle writes `data-theme` on `<html>` and remembers it in `localStorage`; with no saved
-  choice the OS setting wins.
+- The toggle (`theme.js`) writes `data-theme` on `<html>` and remembers it in `localStorage`;
+  with no saved choice the OS setting wins.
 - `tokens.css` holds the dark values twice (the media query and the attribute). The test
   checks that the two copies are equal.
 

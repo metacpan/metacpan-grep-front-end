@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>grep::metacpan design system gallery</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <script src="theme.js"></script>
+  <style>
+    /* Gallery layout only: never copied to the site. */
+    .gallery-section { margin: var(--s-8) 0; }
+    .gallery-section > h2 { margin: 0 0 var(--s-3); color: var(--muted); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .08em; }
+    .gallery-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s-2); padding: 0; list-style: none; font-family: var(--font-mono); font-size: var(--fs-xs); }
+    .gallery-swatches li { display: flex; align-items: center; gap: var(--s-2); }
+    .gallery-swatches span { width: var(--s-8); height: var(--s-8); border: var(--border-width) solid var(--border-strong); border-radius: var(--r-sm); }
+    .gallery-type p { margin: var(--s-1) 0; }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="gc-topbar">
+  <div class="gc-container gc-topbar__inner">
+    <a class="gc-topbar__brand" href="/">grep::<span>cpan</span></a>
+    <nav class="gc-topbar__nav" aria-label="Site">
+      <a href="https://metacpan.org">metacpan</a>
+      <a href="/" aria-current="page">Search</a>
+      <a href="/about">About</a>
+      <a href="/faq">FAQ</a>
+      <a href="/api">API</a>
+      <a href="/source-code">Source code</a>
+    </nav>
+    <button class="gc-theme-toggle" type="button" data-theme-toggle>Dark theme</button>
+  </div>
+</header>
+
+<main class="gc-container">
+
+  <section class="gallery-section">
+    <h2>Colours</h2>
+    <ul class="gallery-swatches">
+      <li><span style="background: var(--bg)"></span>bg</li>
+      <li><span style="background: var(--surface)"></span>surface</li>
+      <li><span style="background: var(--surface-2)"></span>surface-2</li>
+      <li><span style="background: var(--border)"></span>border</li>
+      <li><span style="background: var(--border-strong)"></span>border-strong</li>
+      <li><span style="background: var(--text)"></span>text</li>
+      <li><span style="background: var(--muted)"></span>muted</li>
+      <li><span style="background: var(--link)"></span>link</li>
+      <li><span style="background: var(--link-hover)"></span>link-hover</li>
+      <li><span style="background: var(--ring)"></span>ring</li>
+      <li><span style="background: var(--bar-bg)"></span>bar-bg</li>
+      <li><span style="background: var(--bar-text)"></span>bar-text</li>
+      <li><span style="background: var(--bar-muted)"></span>bar-muted</li>
+      <li><span style="background: var(--bar-accent)"></span>bar-accent</li>
+      <li><span style="background: var(--accent)"></span>accent</li>
+      <li><span style="background: var(--on-accent)"></span>on-accent</li>
+      <li><span style="background: var(--danger)"></span>danger</li>
+      <li><span style="background: var(--danger-bg)"></span>danger-bg</li>
+      <li><span style="background: var(--success)"></span>success</li>
+      <li><span style="background: var(--success-bg)"></span>success-bg</li>
+      <li><span style="background: var(--info-bg)"></span>info-bg</li>
+      <li><span style="background: var(--match-bg)"></span>match-bg</li>
+      <li><span style="background: var(--match-text)"></span>match-text</li>
+      <li><span style="background: var(--match-line-bg)"></span>match-line-bg</li>
+      <li><span style="background: var(--code-bg)"></span>code-bg</li>
+      <li><span style="background: var(--code-text)"></span>code-text</li>
+      <li><span style="background: var(--code-gutter)"></span>code-gutter</li>
+      <li><span style="background: var(--syn-comment)"></span>syn-comment</li>
+      <li><span style="background: var(--syn-keyword)"></span>syn-keyword</li>
+      <li><span style="background: var(--syn-string)"></span>syn-string</li>
+      <li><span style="background: var(--syn-number)"></span>syn-number</li>
+      <li><span style="background: var(--syn-function)"></span>syn-function</li>
+      <li><span style="background: var(--syn-variable)"></span>syn-variable</li>
+    </ul>
+  </section>
+
+  <section class="gallery-section gallery-type">
+    <h2>Type</h2>
+    <p style="font-size: var(--fs-2xl); font-weight: var(--fw-bold)">grep the CPAN (2xl)</p>
+    <p style="font-size: var(--fs-xl)">Mojo-Base distribution (xl)</p>
+    <p style="font-size: var(--fs-lg)">Search with Perl regular expressions (lg)</p>
+    <p>Body text, the default size (md)</p>
+    <p style="font-size: var(--fs-sm); color: var(--muted)">Muted meta text (sm)</p>
+    <p><code>use Mojo::Base -base;</code> (mono)</p>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Search box</h2>
+    <form class="gc-search" action="/search" role="search">
+      <label class="gc-visually-hidden" for="q">Regular expression</label>
+      <input class="gc-input gc-search__query" id="q" name="q" value="Mojo::Base" placeholder="search with Perl compatible regex">
+      <div class="gc-search__filters">
+        <input class="gc-input" name="qft" placeholder="*.pm, *.t" aria-label="File types">
+        <input class="gc-input" name="qd" placeholder="in distro like ^App-.*" aria-label="Distribution">
+        <input class="gc-input" name="qifl" placeholder="ignore files like: *.t, ppport.h" aria-label="Ignore files">
+        <button class="gc-button" type="submit">Search</button>
+      </div>
+      <div class="gc-search__options">
+        <label class="gc-check"><input type="checkbox"> Perl files only</label>
+        <label class="gc-check"><input type="checkbox"> common exclude rules</label>
+        <label class="gc-check"><input type="checkbox" checked> case insensitive search</label>
+        <label class="gc-check"><input type="checkbox"> list distro/files</label>
+      </div>
+    </form>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Notice</h2>
+    <div class="gc-notice">Search in progress: 12 distributions found so far. The next refresh shows more.</div>
+    <div class="gc-notice gc-notice--danger">The regular expression is not valid.</div>
+    <div class="gc-notice gc-notice--success">The search is complete.</div>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Results</h2>
+    <p class="gc-summary">Found <b>1,204</b> distributions and <b>3,877</b> files matching your query (0.42 seconds).</p>
+    <article class="gc-result">
+      <div class="gc-result__head">
+        <h3 class="gc-result__name"><a href="/search?q=Mojo%3A%3ABase&amp;qd=Mojolicious">Mojolicious</a></h3>
+        <span class="gc-badge">14 matches</span>
+        <span class="gc-result__meta">Mojolicious-9.39</span>
+      </div>
+      <p class="gc-result__links">
+        <a href="https://metacpan.org/release/Mojolicious">View release on metacpan</a>
+        <a href="/search?q=Mojo%3A%3ABase&amp;qd=Mojolicious">All matches in this distribution</a>
+      </p>
+      <div class="gc-result__file">
+        <a href="/search?q=Mojo%3A%3ABase&amp;qd=Mojolicious&amp;f=lib%2FMojo%2FUserAgent.pm">lib/Mojo/UserAgent.pm</a>
+        <a href="https://metacpan.org/release/Mojolicious/source/lib/Mojo/UserAgent.pm#L2">view on metacpan</a>
+      </div>
+<pre class="gc-code"><code><span class="gc-code__line" data-n="1"><span class="token keyword">package</span> Mojo::UserAgent<span class="token punctuation">;</span></span><span class="gc-code__line is-match" data-n="2"><span class="token keyword">use</span> <mark class="gc-match">Mojo::Base</mark> <span class="token string">'Mojo::EventEmitter'</span><span class="token punctuation">;</span></span><span class="gc-code__line" data-n="3"></span><span class="gc-code__line" data-n="4"><span class="token comment"># "Fry: Since when is the Internet about robbing people of their privacy?"</span></span><span class="gc-code__line" data-n="5"><span class="token keyword">use</span> Mojo::IOLoop<span class="token punctuation">;</span></span><span class="gc-code__line" data-n="6"><span class="token keyword">has</span> <span class="token variable">connect_timeout</span> =&gt; <span class="token keyword">sub</span> { <span class="token variable">$ENV</span>{MOJO_CONNECT_TIMEOUT} || <span class="token number">10</span> }<span class="token punctuation">;</span></span><span class="gc-code__line" data-n="7"><span class="token keyword">sub</span> <span class="token function">start</span> { <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$tx</span>, <span class="token variable">$cb</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> }</span></code></pre>
+    </article>
+    <article class="gc-result">
+      <div class="gc-result__head">
+        <h3 class="gc-result__name"><a href="/search?q=Mojo%3A%3ABase&amp;qd=Mojo-Pg">Mojo-Pg</a></h3>
+        <span class="gc-badge">1 match</span>
+        <span class="gc-result__meta">Mojo-Pg-4.28</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="gallery-section">
+    <h2>File view</h2>
+    <nav class="gc-file__path" aria-label="File"><a href="/search?qd=Mojolicious">Mojolicious</a><span>/</span><span>lib</span><span>/</span><span>Mojo</span><span>/</span><span>UserAgent.pm</span></nav>
+<pre class="gc-code"><code><span class="gc-code__line" data-n="118"><span class="token keyword">sub</span> <span class="token function">_finish</span> {</span><span class="gc-code__line is-match" data-n="119">  <span class="token keyword">my</span> (<span class="token variable">$self</span>, <span class="token variable">$id</span>, <span class="token variable">$close</span>) = <span class="token variable">@_</span><span class="token punctuation">;</span> <span class="token comment"># <mark class="gc-match">close</mark> the connection</span></span><span class="gc-code__line" data-n="120">  <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span></span><span class="gc-code__line" data-n="121">}</span></code></pre>
+  </section>
+
+  <section class="gallery-section">
+    <h2>Pager</h2>
+    <nav class="gc-pager" aria-label="Pages">
+      <span aria-disabled="true">«</span>
+      <a href="/search?p=1&amp;q=Mojo%3A%3ABase" aria-current="page">1</a>
+      <a href="/search?p=2&amp;q=Mojo%3A%3ABase">2</a>
+      <a href="/search?p=3&amp;q=Mojo%3A%3ABase">3</a>
+      <a href="/search?p=4&amp;q=Mojo%3A%3ABase">4</a>
+      <a href="/search?p=11&amp;q=Mojo%3A%3ABase">»</a>
+    </nav>
+  </section>
+
+</main>
+
+<footer class="gc-footer">
+  <div class="gc-container">
+    <div class="gc-footer__links">
+      <a href="/about">About</a>
+      <a href="/faq">FAQ</a>
+      <a href="/api">API</a>
+      <a href="/source-code">Source code</a>
+      <a href="https://metacpan.org">metacpan.org</a>
+    </div>
+    grep::metacpan searches the latest version of every CPAN distribution.
+  </div>
+</footer>
+
+</body>
+</html>

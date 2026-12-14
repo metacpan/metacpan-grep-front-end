@@ -1,8 +1,10 @@
 #!/usr/bin/env perl
 
 # Checks design-system/: DESIGN.md and tokens.css name the same colours, the two
-# dark blocks of tokens.css are equal, and every text colour reaches 4.5:1 on its
-# backgrounds in both themes. Exit 0 clean, 1 on a problem. Run from the repo root.
+# dark blocks of tokens.css are equal, every text colour reaches 4.5:1 on its
+# backgrounds in both themes, components.css holds no raw colour or size and uses
+# only defined tokens, and gallery.html shows every colour. Exit 0 clean, 1 on a
+# problem. Run from the repo root.
 
 use v5.36;
 
@@ -15,6 +17,8 @@ my %PAIRS = (
     link           => [qw(bg surface surface-2)],
     'link-hover'   => [qw(bg surface surface-2)],
     accent         => [qw(bg surface)],
+    'on-accent'    => [qw(accent)],
+    surface        => [qw(link)],
     danger         => [qw(danger-bg surface)],
     success        => [qw(success-bg surface)],
     'match-text'   => [qw(match-bg)],
@@ -115,6 +119,31 @@ for my $theme ( [ light => $light ], [ dark => \%dark ] ) {
         }
     }
 }
+
+# components.css: tokens only. A size is allowed in an @media query line.
+my $components = slurp("$dir/components.css");
+my $gallery    = slurp("$dir/gallery.html");
+my %defined    = map { $_ => 1 } $css =~ /--([\w-]+)\s*:/g;
+my $n          = 0;
+for my $line ( split /\n/, $components ) {
+    $n++;
+    next if $line =~ m{^\s*(?:/\*|\*)};
+    push @problems, "components.css:$n: raw colour, use a token"
+        if $line =~ /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
+    push @problems, "components.css:$n: raw size, use a token"
+        if $line !~ /^\s*\@media/ && $line =~ /\b\d*\.?\d+(?:px|rem|em)\b/;
+}
+for my $file ( [ 'components.css' => $components ],
+    [ 'gallery.html' => $gallery ] )
+{
+    my ( $name, $text ) = @$file;
+    my %used = map { $_ => 1 } $text =~ /var\(--([\w-]+)/g;
+    push @problems, "$name: `--$_` is not defined in tokens.css"
+        for sort grep { !$defined{$_} } keys %used;
+}
+my %shown = map { $_ => 1 } $gallery =~ /var\(--([\w-]+)\)/g;
+push @problems, "gallery.html: no swatch for `$_`"
+    for sort grep { !$shown{$_} } keys %$light;
 
 say for @problems;
 say sprintf(

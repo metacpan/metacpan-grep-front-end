@@ -25,12 +25,11 @@ my $grep = GrepCpan::Grep->new( config => $Config );
 $grep->cache();    # create and cleanup cache directory at startup
 
 # Report-only until every page is checked clean; then rename the header to Content-Security-Policy.
-# Inline styles stay allowed: the Prism plugins set style attributes from JavaScript.
 my $CSP = join '; ',
     q{default-src 'self'},
     q{script-src 'self' https://cdn.jsdelivr.net},
-    q{style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'},
-    q{font-src 'self' https://cdn.jsdelivr.net},
+    q{style-src 'self'},
+    q{font-src 'self'},
     q{img-src 'self' data:},
     q{connect-src 'self'},
     q{object-src 'none'},

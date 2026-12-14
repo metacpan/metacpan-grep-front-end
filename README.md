@@ -7,53 +7,31 @@ Grep Front End code for [grep.metacpan.org](https://grep.metacpan.org)
 
 [![grep.metacpan](https://raw.githubusercontent.com/metacpan/metacpan-grep-front-end/master/public/static/images/grep-cpan-logo-flat.png)](https://grep.metacpan.org)
 
-## GETTING STARTED
+## Getting started
 
-grep.metacpan.org is currently not using [metacpan-developer](https://github.com/metacpan/metacpan-developer),
-but it should be pretty straight forward to setup a development environment and starting submitting Pull Request via GitHub.
+Requirements: `git`, `make`, and Docker with Docker Compose.
 
-## Requirements
+Run the site on your machine with one command:
 
-* docker & docker compose
-* checkout a version of `metacpan-extracted` view details after to use `metacpan-cpan-extracted-lite`
-
-## Cloning repositories
-
-You should start forking the main [metacpan-grep-front-end repository](https://github.com/metacpan/metacpan-grep-front-end)
-You can then clone it locally (where you should replace ~YOUR-GITHUB-USERNAME~ by your github username )
-
-	> git clone git@github.com:~YOUR-GITHUB-USERNAME~/metacpan-grep-front-end.git
+	> git clone https://github.com/metacpan/metacpan-grep-front-end.git
 	> cd metacpan-grep-front-end
-	> git remote add upstream https://github.com/metacpan/metacpan-grep-front-end.git
+	> make
+	...
+	HTTP::Server::PSGI: Accepting connections at http://0:3000/
 
-The frontend is not using a database, but a `git repo` itself as a backend.
-For this the production is using one huge git repository (~20 Go) indexing all the CPAN in one place !
-You can read more on this topic and find tools used to build this Git repo on the [GitHub Repos](https://grep.metacpan.org/source-code) page.
+Then open http://127.0.0.1:5010.
 
-We do not want to use such a beast during development cycles, we only need a smaller version of it,
-you can simply clone it from this [metacpan-cpan-extracted-lite](https://github.com/metacpan/metacpan-cpan-extracted-lite).
-It should be clone at the same level of *metacpan-grep-front-end* itself (do not clone it inside the repository).
+`make` does two things:
 
-	# clone at the same level of metacpan-grep-front-end
-	# cd .. # if you are in metacpan-grep-front-end repo
-	> git clone https://github.com/metacpan/metacpan-cpan-extracted-lite.git
+1. It clones [metacpan-cpan-extracted-lite](https://github.com/metacpan/metacpan-cpan-extracted-lite)
+   next to this repository (`../metacpan-cpan-extracted-lite`), if it is not there yet.
+   Production searches one large git repository of all of CPAN (about 20 GB, see the
+   [source code](https://grep.metacpan.org/source-code) page); this small extract is enough
+   to develop.
+2. It builds and starts the `development` container (`make up`). The server reloads when a
+   file in `src/lib` or `src/bin` changes. Stop it with `Ctrl-C`.
 
-	# you should have something like this
-	> ls -d metacpan-*
-	metacpan-cpan-extracted-lite metacpan-grep-front-end
-
-## Starting the development server
-
-	> make # alias to `make up` or `make up-dev`
-	Watching . bin/lib bin/app.psgi for file updates.
-	HTTP::Server::PSGI: Accepting connections at http://0:5010/
-
-This will start a docker container setup by `docker-compose.yml` using by default the `development` environment.
-
-You can now open your browser to this url, and you should be able to see the
-grep.metacpan.org homepage.
-
-	http://127.0.0.1:5010
+To contribute, fork the repository on GitHub, push a branch to your fork and open a pull request.
 
 ## Custom configurations
 

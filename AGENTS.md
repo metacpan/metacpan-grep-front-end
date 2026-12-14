@@ -26,11 +26,8 @@ one (`../metacpan-cpan-extracted-lite`).
 ## Quick start
 
 ```bash
-# clone the lite extract next to this repository, once
-git clone https://github.com/metacpan/metacpan-cpan-extracted-lite.git ../metacpan-cpan-extracted-lite
-
-make up-dev      # development server in Docker
-make test        # full test suite in Docker
+make             # clones ../metacpan-cpan-extracted-lite if missing, then the dev server on :5010
+make test        # full test suite in Docker (clones the extract too)
 make bash        # shell in the running container, then: prove -l -Ilib -r -v t
 ```
 

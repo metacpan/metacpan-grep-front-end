@@ -15,8 +15,18 @@ else
   COMPOSE_FILE=docker-compose.yml
 endif
 
-all:
+# The small CPAN extract the development site searches, cloned next to this repository.
+CPAN_LITE ?= ../metacpan-cpan-extracted-lite
+CPAN_LITE_URL := https://github.com/metacpan/metacpan-cpan-extracted-lite.git
+
+all: cpan-lite
 	$(MAKE) up
+
+up-dev test test-setup: cpan-lite
+
+.PHONY: cpan-lite
+cpan-lite:
+	@test -d $(CPAN_LITE)/.git || git clone --depth 1 $(CPAN_LITE_URL) $(CPAN_LITE)
 
 up:
 	ln -sf config/docker-compose.$(DOCKER_ENV).env .env

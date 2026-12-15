@@ -32,7 +32,7 @@ my %files = (
     'distros/O/Off-Spaced/lib/Off/Spaced.pm'     => qq[Off  (1);\n],
     'distros/U/Unicode-Text/lib/Unicode/Text.pm' =>
         qq[my \$s = '\x{1F600} \x{65E5}\x{672C} caf\x{E9}';\n],
-    'distros/N/Nul-Split/lib/Nul/Split.pm' => qq[my \$prefix;\n],
+    'distros/N/Nul-Split/lib/Nul/Split.pm' => qq[my \$pre;\n],
 );
 
 foreach my $path ( sort keys %files ) {

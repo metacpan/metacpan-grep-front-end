@@ -33,6 +33,7 @@ use FindBin;
 use utf8;
 
 use Digest::MD5 qw( md5_hex );
+use Encode      ();
 
 use constant END_OF_FILE_MARKER => qq{##______END_OF_FILE_MARKER______##};
 use constant TOO_BUSY_MARKER    => qq{##______TOO_BUSY_MARKER______##};
@@ -211,12 +212,12 @@ BEGIN {
     }
 }
 
-# Strip newlines only: rewriting any other character would change the regex.
-# git runs without a shell and gets the query as a single argument.
+# Strip newlines and NULs, which one git argument cannot carry: rewriting any
+# other character would change the regex. git runs without a shell.
 sub _sanitize_search($s) {
 
     return undef unless defined $s;
-    $s =~ s{\n}{}g;
+    $s =~ s{[\n\0]}{}g;
 
     return $s;
 }
@@ -264,7 +265,6 @@ sub do_search ( $self, %opts ) {
     my $t0 = [Time::HiRes::gettimeofday];
 
     $search = _sanitize_search($search);
-    $opts{search} = $search;
 
     # Validate regex before running git grep — invalid PCRE would silently
     # return empty results, confusing users.
@@ -288,6 +288,8 @@ sub do_search ( $self, %opts ) {
         };
     }
 
+    # git and md5_hex take bytes, and the files hold UTF-8
+    $opts{search} = Encode::encode( 'UTF-8', $search );
     my $results = $self->_do_search(%opts);
 
     my $cache             = $results->{cache};

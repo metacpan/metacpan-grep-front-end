@@ -11,7 +11,6 @@
 		<title>grep the CPAN — search Perl distributions with regex</title>
 <% END %>
 		<link rel="alternate" type="application/rss+xml" title="RSS" href="/feed/recent" />
-		<link rel="search" href="/static/opensearch.xml" type="application/opensearchdescription+xml" title="MetaCPAN">
 		<link rel="shortcut icon" href="/static/icons/favicon.ico">
 		<link rel="apple-touch-icon" sizes="152x152" href="/static/icons/apple-touch-icon.png">
 

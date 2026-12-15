@@ -46,17 +46,21 @@ src/
 │       ├── Grep.pm       # core search engine (git grep, caching, forking)
 │       └── std.pm        # pragma module (strict, warnings, signatures)
 ├── views/                # Template Toolkit templates, <% %> tags
-│   ├── layouts/main.tt   # HTML shell (CDN assets: Bootstrap 3, Prism.js, Font Awesome 6)
+│   ├── layouts/main.tt   # HTML shell (design-system CSS, theme.js, Prism core + perl from the CDN)
 │   ├── _display.tt       # search form + results wrapper
+│   ├── main/_search_form.tt  # the one search form (home and results pages)
+│   ├── main/_header.tt, _footer.tt, _logo.tt  # top bar, footer, inline SVG logo
 │   ├── main/_last_search.tt  # "Your recent searches" panel
-│   ├── show-search.tt    # code results
+│   ├── show-search.tt    # code results, one <code> element per line
 │   └── show-ls.tt        # file-list results
 ├── public/
+│   ├── design-system/    # copy of design-system/ (make design-system), never edit by hand
 │   ├── javascripts/grepcpan.js  # client logic (vanilla JS)
-│   └── css/grepcpan.css
+│   └── 404.html, 500.html  # static error pages
 ├── t/                    # test suite (Test2::Suite + prove)
 └── config.yml            # Dancer2 + app config
-tools/                    # pre-commit.pl, update-assets.pl
+design-system/            # tokens, components, theme toggle, gallery (DESIGN.md)
+tools/                    # pre-commit.pl, check-design-system.pl, check-raw-colours.pl, check-tidy.sh
 deploy/, launcher/        # Travis-era scripts, not used by the current pipeline
 ```
 

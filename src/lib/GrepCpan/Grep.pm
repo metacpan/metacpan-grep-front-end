@@ -22,12 +22,12 @@ use Simple::Accessor qw{
     git_binary root HEAD
 };
 
-use POSIX              qw{:sys_wait_h setsid};
-use Time::HiRes        ();
-use File::Path         ();
-use File::Slurp        ();
-use IO::Handle         ();
-use Fcntl              qw(:flock SEEK_END);
+use POSIX       qw{:sys_wait_h setsid};
+use Time::HiRes ();
+use File::Path  ();
+use File::Slurp ();
+use IO::Handle  ();
+use Fcntl       qw(:flock SEEK_END);
 
 use FindBin;
 use utf8;
@@ -475,7 +475,7 @@ sub current_version($self) {
             '-',
             $grepcpan::VERSION,
             'cache' => $self->config()->{'cache'}->{'version'},
-            'cpan' =>
+            'cpan'  =>
                 eval { scalar $self->git->run(qw{rev-parse --short HEAD}) }
                 // '',
         );
@@ -594,20 +594,23 @@ sub _load_cache ( $self, $cache_file ) {
     return Sereal::read_sereal($cache_file);
 }
 
-sub _parse_and_check_query_filetype ( $self, $query_filetype, $adjusted_request={} ) {
+sub _parse_and_check_query_filetype ( $self, $query_filetype,
+    $adjusted_request = {} )
+{
 
     return unless length $query_filetype;
 
     my $rules = $self->_parse_query_filetype($query_filetype);
 
-    my $r = $rules // [];
+    my $r     = $rules // [];
     my $value = join( ',', @$r );
     $query_filetype =~ s{\s+}{}g;
     if ( $query_filetype ne $value ) {
         $adjusted_request->{'qft'} = {
-            error => "Incorrect search filter: invalid characters - $query_filetype",
-            value  => $value,
-        }
+            error =>
+                "Incorrect search filter: invalid characters - $query_filetype",
+            value => $value,
+        };
     }
 
     return $rules;
@@ -628,22 +631,23 @@ sub _parse_query_filetype ( $self, $query_filetype ) {
     return \@filetypes;
 }
 
-sub _parse_and_check_ignore_files ( $self, $ignore_files, $adjusted_request={} ) {
+sub _parse_and_check_ignore_files ( $self, $ignore_files,
+    $adjusted_request = {} )
+{
 
     return unless length $ignore_files;
 
     my $rules = $self->_parse_ignore_files($ignore_files);
 
-    if ( ! $rules ) {
+    if ( !$rules ) {
         $adjusted_request->{'qifl'} = {
             error => "Incorrect ignore files: invalid characters.",
-            value  => $ignore_files, # not updated
-        }
+            value => $ignore_files,    # not updated
+        };
     }
 
     return $rules;
 }
-
 
 # convert a string of patterns (file to exclude) to a list of git rules to ignore the path
 # t/*, *.md, *.json, *.yaml, *.yml, *.conf, cpanfile, LICENSE, MANIFEST, INSTALL, Changes, Makefile.PL, Build.PL, Copying, *.SKIP, *.ini, README
@@ -701,7 +705,7 @@ sub _get_match_cache(
 
     $search_distro =~ s{::+}{-}g if defined $search_distro;
 
-    # strip leading ^ anchor — the glob is already anchored by directory structure
+    # strip a leading ^ anchor: the directory structure anchors the glob
     $search_distro =~ s{^\^}{} if defined $search_distro;
 
     # the distro can either come from url or the query with some glob
@@ -718,7 +722,12 @@ sub _get_match_cache(
     }
 
     # filter on some type files distro + query filetype
-    if ( my $rules = $self->_parse_and_check_query_filetype($query_filetype, $adjusted_request) ) {
+    if (
+        my $rules = $self->_parse_and_check_query_filetype(
+            $query_filetype, $adjusted_request
+        )
+        )
+    {
         my $base_search   = $git_cmd[-1];
         my $is_first_rule = 1;
         foreach my $rule (@$rules) {
@@ -735,7 +744,12 @@ sub _get_match_cache(
         }
     }
 
-    if ( my $rules = $self->_parse_and_check_ignore_files($ignore_files, $adjusted_request) ) {
+    if (
+        my $rules = $self->_parse_and_check_ignore_files(
+            $ignore_files, $adjusted_request
+        )
+        )
+    {
         push @git_cmd, $rules->@*;
     }
 
@@ -966,7 +980,7 @@ sub run_git_cmd_limit ( $self, %opts ) {
                 qq{\n};    # in case of the last line did not had a newline
             print {$to_cache} END_OF_FILE_MARKER() . qq{\n};
         }
-        print {$CW} END_OF_FILE_MARKER() . qq{\n}       if $can_write_to_pipe;
+        print {$CW} END_OF_FILE_MARKER() . qq{\n} if $can_write_to_pipe;
         say "-- Request finished by kid: $counter lines - "
             . join( ' ', 'git', @$cmd );
         exit $?;

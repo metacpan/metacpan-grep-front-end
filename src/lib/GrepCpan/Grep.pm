@@ -288,6 +288,9 @@ sub do_search ( $self, %opts ) {
         };
     }
 
+    # pick the flavor from characters: most UTF-8 bytes are not \p{L}
+    $opts{flavor} = _get_git_grep_flavor($search);
+
     # git and md5_hex take bytes, and the files hold UTF-8
     $opts{search} = Encode::encode( 'UTF-8', $search );
     my $results = $self->_do_search(%opts);
@@ -313,18 +316,20 @@ sub do_search ( $self, %opts ) {
 
 sub _do_search ( $self, %opts ) {
 
-    my ( $search, $page, $search_distro, $search_file,
+    my ( $search, $flavor, $page, $search_distro, $search_file,
         $filetype, $caseinsensitive, $ignore_files )
         = (
-        $opts{search}, $opts{page}, $opts{search_distro}, $opts{search_file},
-        $opts{filetype}, $opts{caseinsensitive}, $opts{ignore_files}
+        $opts{search}, $opts{flavor}, $opts{page}, $opts{search_distro},
+        $opts{search_file}, $opts{filetype}, $opts{caseinsensitive},
+        $opts{ignore_files}
         );
 
     $page //= 0;
     $page = 0 if $page < 0;
 
     #
-    my $cache = $self->_get_match_cache( $search, $search_distro, $filetype,
+    my $cache
+        = $self->_get_match_cache( $search, $flavor, $search_distro, $filetype,
         $caseinsensitive, $ignore_files );
 
     my $is_a_known_distro
@@ -348,7 +353,6 @@ sub _do_search ( $self, %opts ) {
     my $matches;
 
     if ( scalar @$files_to_search ) {
-        my $flavor  = _get_git_grep_flavor($search);
         my @git_cmd = ('grep');
         push @git_cmd, '-i' if $caseinsensitive;
         push @git_cmd,
@@ -670,7 +674,7 @@ sub _parse_ignore_files ( $self, $ignore_files ) {
 }
 
 sub _get_match_cache(
-    $self, $search, $search_distro, $query_filetype,
+    $self, $search, $flavor, $search_distro, $query_filetype,
     $caseinsensitive = 0,
     $ignore_files = undef
     )
@@ -681,7 +685,6 @@ sub _get_match_cache(
     my $gitdir = $self->git()->work_tree;
     my $limit  = $self->config()->{limit}->{files_per_search} or die;
 
-    my $flavor  = _get_git_grep_flavor($search);
     my @git_cmd = qw{grep -l};
     push @git_cmd, q{-i} if $caseinsensitive;
     push @git_cmd, $flavor, '-e', $search, q{--}, q{distros/};

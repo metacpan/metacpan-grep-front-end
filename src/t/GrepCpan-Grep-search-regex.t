@@ -92,4 +92,36 @@ is distros_for("caf\x{E9}"),        ['Unicode-Text'], 'an accented query';
 
 is distros_for("pre\0fix"), [], 'a NUL does not cut the query short';
 
+# the flavor comes from the characters, not from their UTF-8 bytes
+sub flavors_for( $search, $name ) {
+    my @flavors;
+    my $grep_mock = mock 'GrepCpan::Grep' => (
+        around => [
+            run_git_cmd_limit => sub ( $orig, $self, %opts ) {
+                push @flavors, $opts{cmd}->[2];    # grep -l <flavor>
+                return $self->$orig(%opts);
+            },
+        ],
+    );
+    my $git_mock = mock 'Git::Repository' => (
+        around => [
+            run => sub ( $orig, $self, @cmd ) {
+                push @flavors, grep {/^(?:--fixed-string|-P)$/} @cmd;
+                return $self->$orig(@cmd);
+            },
+        ],
+    );
+    is distros_for($search), ['Unicode-Text'], "$name finds its match";
+    return \@flavors;
+}
+
+is flavors_for( "caf\x{E9}", 'an accented word' ),
+    [ '--fixed-string', '--fixed-string' ],
+    'an accented word runs as a fixed string';
+is flavors_for( "\x{65E5}\x{672C}", 'a CJK word' ),
+    [ '--fixed-string', '--fixed-string' ],
+    'a CJK word runs as a fixed string';
+is flavors_for( "caf\x{E9}.", 'an accented regex' ), [ '-P', '-P' ],
+    'an accented regex runs as PCRE';
+
 done_testing;

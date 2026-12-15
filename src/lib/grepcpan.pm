@@ -24,7 +24,7 @@ if ( $Config->{'ENV'} && $Config->{'ENV'}{'LD_LIBRARY_PATH'} ) {
 my $grep = GrepCpan::Grep->new( config => $Config );
 $grep->cache();    # create and cleanup cache directory at startup
 
-# Report-only until every page is checked clean; then rename the header to Content-Security-Policy.
+# Enforced: scripts come from the site and the CDN (Prism), everything else from the site only.
 my $CSP = join '; ',
     q{default-src 'self'},
     q{script-src 'self' https://cdn.jsdelivr.net},
@@ -38,7 +38,7 @@ my $CSP = join '; ',
     q{frame-ancestors 'self'};
 
 hook after => sub ($response) {
-    $response->header( 'Content-Security-Policy-Report-Only' => $CSP );
+    $response->header( 'Content-Security-Policy' => $CSP );
 };
 
 my $COOKIE_LAST_SEARCH = $Config->{'cookie'}->{'history_name'}

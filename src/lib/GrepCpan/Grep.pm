@@ -211,13 +211,13 @@ BEGIN {
     }
 }
 
-# Remove line breaks, as a browser does for a single-line input: git grep
-# would split the pattern on them into several patterns. Git runs with
-# list-form arguments, so no other character needs escaping.
+# Remove line breaks, which git grep would split into several patterns,
+# and NUL, which would cut the argument. Git runs with list-form
+# arguments, so no other character needs escaping.
 sub _sanitize_search($s) {
 
     return undef unless defined $s;
-    $s =~ s{[\r\n]}{}g;
+    $s =~ s{[\r\n\0]}{}g;
 
     return $s;
 }

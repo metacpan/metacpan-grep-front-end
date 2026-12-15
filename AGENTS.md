@@ -67,7 +67,7 @@ deploy/, launcher/        # Travis-era scripts, not used by the current pipeline
 ### Core search flow
 
 1. **Route** (`grepcpan.pm`) receives the query params `q`, `qd`, `qft`, `qci`, `qls`, `qifl`.
-2. **Sanitization** (`_sanitize_search`) strips line breaks; git takes the pattern as one argument.
+2. **Sanitization** (`_sanitize_search`) strips line breaks and NUL bytes, nothing else.
 3. **Flavor detection** (`_get_git_grep_flavor`) picks `--fixed-string` or `-P` (PCRE).
 4. **Regex validation** (`_validate_pcre_pattern`) rejects invalid PCRE before grep runs.
 5. **Cache check** (`_get_match_cache`) looks for Sereal-encoded cache files.

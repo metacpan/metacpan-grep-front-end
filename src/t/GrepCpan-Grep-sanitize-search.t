@@ -8,9 +8,13 @@ use Test2::Plugin::NoWarnings;
 
 use GrepCpan::Grep;
 
-# line breaks are removed, as a browser does for a single-line input
-my @tests
-    = ( [ qq{foo\nbar} => q{foobar} ], [ qq{foo\r\nbar\n} => q{foobar} ], );
+# line breaks are removed, as a browser does for a single-line input;
+# a NUL byte is removed, since it would cut the argument given to git
+my @tests = (
+    [ qq{foo\nbar}     => q{foobar} ],
+    [ qq{foo\r\nbar\n} => q{foobar} ],
+    [ qq{Mo\0ose}      => q{Moose} ],
+);
 
 my @preserve = (
     undef,                          '',

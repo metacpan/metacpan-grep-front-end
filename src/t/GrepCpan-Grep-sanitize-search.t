@@ -8,20 +8,19 @@ use Test2::Plugin::NoWarnings;
 
 use GrepCpan::Grep;
 
-my @tests = (
-    [ qq{some\ttabs\t\t} => q{some.tabs..} ],
-    [
-        q{somethïng diffêrènt with àccęnts} =>
-            q{somethïng diffêrènt with àccęnts}
-    ],
-);
+# line breaks are removed, as a browser does for a single-line input
+my @tests
+    = ( [ qq{foo\nbar} => q{foobar} ], [ qq{foo\r\nbar\n} => q{foobar} ], );
 
 my @preserve = (
     undef,                          '',
     "Something to drink",           "with some 123456789 numbers",
     q{and now some quotes '"' <--}, q{some\tescaped\ttabs\t\t},
     q[.*:;{}&-?()<>()@$|=],         q{()},
-    q{日本語テスト},                  q{café résumé naïve},
+    q{日本語テスト},                      q{café résumé naïve},
+    q{a+b},                         q{\d+\s+\w+},
+    q{^#!/usr/bin/perl},            q{`uname -a`},
+    qq{some\ttabs\t\t},             q{it's},
 );
 
 push @tests, map { [ $_, $_ ] } @preserve;

@@ -69,7 +69,7 @@ deploy/, launcher/        # Travis-era scripts, not used by the current pipeline
 ### Core search flow
 
 1. **Route** (`grepcpan.pm`) receives the query params `q`, `qd`, `qft`, `qci`, `qls`, `qifl`.
-2. **Sanitization** (`_sanitize_search`) strips newlines and applies a character allowlist.
+2. **Sanitization** (`_sanitize_search`) strips newlines and leaves every other character as typed.
 3. **Flavor detection** (`_get_git_grep_flavor`) picks `--fixed-string` or `-P` (PCRE).
 4. **Regex validation** (`_validate_pcre_pattern`) rejects invalid PCRE before grep runs.
 5. **Cache check** (`_get_match_cache`) looks for Sereal-encoded cache files.
@@ -166,8 +166,6 @@ only. So a merge is a release: merge only what you would ship today.
 
 ## Known issues
 
-- `_sanitize_search` (in `Grep.pm`) replaces characters outside its allowlist with `.`, which
-  changes valid PCRE such as `\d+` (issue #41, discussed in #40; open pull requests #97 and #130).
 - `get_list_of_files_to_search` interpolates the distro filter into `qr{$distro}` without
   `quotemeta` (open pull request #105).
 - 16 of the 21 Perl files under `src/` are not tidy yet; they get tidy one by one, when a change

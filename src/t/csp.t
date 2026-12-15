@@ -18,12 +18,19 @@ my $test = Plack::Test->create( grepcpan->to_app );
 my $res  = $test->request( GET '/' );
 ok $res->is_success, 'GET / is successful';
 
-my $csp = $res->header('Content-Security-Policy-Report-Only');
-ok defined $csp, 'GET / carries a CSP';
+my $csp = $res->header('Content-Security-Policy');
+ok defined $csp, 'GET / carries an enforced CSP';
+ok !defined $res->header('Content-Security-Policy-Report-Only'),
+    'no report-only CSP is sent next to it';
 like $csp, qr/(?:^|; )script-src 'self' https:\/\/cdn\.jsdelivr\.net(?:;|$)/,
     'scripts come only from the site and the CDN';
 unlike $csp, qr/script-src[^;]*'unsafe-inline'/,
     'inline script is not allowed';
+unlike $csp, qr/'unsafe-inline'|'unsafe-eval'/, 'no unsafe source anywhere';
+like $csp, qr/(?:^|; )style-src 'self'(?:;|$)/,
+    'styles come only from the site';
+like $csp, qr/(?:^|; )font-src 'self'(?:;|$)/,
+    'fonts come only from the site';
 like $csp, qr/object-src 'none'/,      'plugins are blocked';
 like $csp, qr/frame-ancestors 'self'/, 'framing by other sites is blocked';
 

@@ -28,14 +28,18 @@ my %files = (
         qq[{text=>'map({1<}, [])', parse_error=>qr/invalid syntax/i},\n],
     'distros/Q/Quant-Ok/lib/Quant/Ok.pm' =>
         qq[my \$re = qr/a(\{12,345\})/;\n],
-    'distros/O/Off-Tight/lib/Off/Tight.pm'   => qq[Off(1);\n],
-    'distros/O/Off-Spaced/lib/Off/Spaced.pm' => qq[Off  (1);\n],
+    'distros/O/Off-Tight/lib/Off/Tight.pm'       => qq[Off(1);\n],
+    'distros/O/Off-Spaced/lib/Off/Spaced.pm'     => qq[Off  (1);\n],
+    'distros/U/Unicode-Text/lib/Unicode/Text.pm' =>
+        qq[my \$s = '\x{1F600} \x{65E5}\x{672C} caf\x{E9}';\n],
+    'distros/N/Nul-Split/lib/Nul/Split.pm' => qq[my \$prefix;\n],
 );
 
 foreach my $path ( sort keys %files ) {
     my $full = "$repo/$path";
     File::Path::make_path( $full =~ s{/[^/]+$}{}r );
-    open( my $fh, '>', $full ) or die "Cannot write $full: $!";
+    open( my $fh, '>:encoding(UTF-8)', $full )
+        or die "Cannot write $full: $!";
     print {$fh} $files{$path};
     close $fh;
 }
@@ -80,5 +84,12 @@ is distros_for('\(\{\d+(,\d+)?\}'), ['Quant-Ok'],
     q[\d+ keeps its quantifier: '{1<}' is not a match];
 is distros_for('\bOff\s*\('), [ 'Off-Spaced', 'Off-Tight' ],
     q[\bOff\s*\( finds a call with and without spaces];
+
+# search strings arrive decoded from the request, files hold UTF-8 bytes
+is distros_for("\x{1F600}"),        ['Unicode-Text'], 'an emoji query';
+is distros_for("\x{65E5}\x{672C}"), ['Unicode-Text'], 'a CJK query';
+is distros_for("caf\x{E9}"),        ['Unicode-Text'], 'an accented query';
+
+is distros_for("pre\0fix"), [], 'a NUL does not cut the query short';
 
 done_testing;

@@ -1,0 +1,23 @@
+# overload the development setup with a zoekt index (make up-zoekt):
+# the zoekt service indexes the CPAN repository, then serves the index
+services:
+  zoekt:
+    build:
+      context: .
+    volumes:
+      - ${CPAN_VOLUME_PATH}:/metacpan-cpan-extracted:ro
+      - zoekt-index:/var/zoekt
+    entrypoint: ["bash", "-ec"]
+    command:
+      - |
+        git config --global --add safe.directory /metacpan-cpan-extracted
+        bin/zoekt-index /metacpan-cpan-extracted /var/zoekt
+        exec zoekt-webserver -index /var/zoekt -listen 0.0.0.0:6070 -html=false -rpc
+  grep:
+    environment:
+      - GREPCPAN_ZOEKT_URL=http://zoekt:6070
+    depends_on:
+      - zoekt
+
+volumes:
+  zoekt-index:

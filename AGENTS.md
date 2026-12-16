@@ -44,6 +44,7 @@ src/
 │   ├── grepcpan.pm       # Dancer2 app: routes, history cookie, templates
 │   └── GrepCpan/
 │       ├── Grep.pm       # core search engine (git grep, caching, forking)
+│       ├── Zoekt.pm      # lists the matching files from a zoekt index (off by default)
 │       └── std.pm        # pragma module (strict, warnings, signatures)
 ├── views/                # Template Toolkit templates, <% %> tags
 │   ├── layouts/main.tt   # HTML shell (design-system CSS, theme.js, Prism core + perl from the CDN)
@@ -57,6 +58,7 @@ src/
 │   ├── design-system/    # copy of design-system/ (make design-system), never edit by hand
 │   ├── javascripts/grepcpan.js  # client logic (vanilla JS)
 │   └── 404.html, 500.html  # static error pages
+├── bin/zoekt-index       # builds or refreshes the zoekt index at HEAD
 ├── t/                    # test suite (Test2::Suite + prove)
 └── config.yml            # Dancer2 + app config
 design-system/            # tokens, components, theme toggle, gallery
@@ -73,7 +75,8 @@ tools/                    # pre-commit.pl, check-design-system.pl, check-raw-col
 4. **Regex validation** (`_validate_pcre_pattern`) rejects invalid PCRE before grep runs.
 5. **Cache check** (`_get_match_cache`) looks for Sereal-encoded cache files.
 6. **Fork + grep** (`run_git_cmd_limit`) forks a child that runs `git grep -l`, streams results back
-   through a pipe, and writes a raw cache file in the background.
+   through a pipe, and writes a raw cache file in the background. When a zoekt index is set, it
+   lists the files first (see [Zoekt file index](#zoekt-file-index)).
 7. **Pagination** (`get_list_of_files_to_search`) selects the files of the current page.
 8. **Context grep** (`_do_search`) runs `git grep -C` on those files and parses the blocks.
 9. **Rendering**: the templates show the results with Prism.js highlighting.
@@ -94,6 +97,28 @@ tools/                    # pre-commit.pl, check-design-system.pl, check-raw-col
   slot is taken.
 - Bump `grepcpan.cache.version` in `config.yml` to invalidate every cache.
 
+### Zoekt file index
+
+Step 6 reads every file of CPAN, which takes 10 s or more on a cold disk.
+[Zoekt](https://github.com/sourcegraph/zoekt) is a trigram index: `GrepCpan::Zoekt` asks
+`zoekt-webserver` for the same file list in less than 1 s. Step 8 still runs `git grep`.
+
+- **On and off**: set `GREPCPAN_ZOEKT_URL` (for example `http://127.0.0.1:6070`) to turn it on;
+  unset it to turn it off. No code change and no new image.
+- **Scope**: a `--fixed-string` search of 3 characters or more. A PCRE search, a shorter one, and a
+  case-insensitive non-ASCII one (git folds ASCII only) run `git grep`.
+- **Fallback**: `git grep` runs, with a warning, when the index is not at `HEAD`, the server does not
+  answer, or the search hits the 5 s server limit. The two engines share the cache files.
+- **Known differences**: zoekt does not index binary files, so a search no longer lists a `.png` or
+  `.tar`. When more files match than `files_git_run_bg`, the first files can differ.
+- **Index**: `bin/zoekt-index [repository] [index directory]` (default `/var/zoekt`) indexes `HEAD`
+  and swaps the index atomically. Run it after each refresh of the repository. The index takes
+  about the size of the repository on disk.
+- **Serve**: `zoekt-webserver -index /var/zoekt -listen 127.0.0.1:6070 -html=false -rpc`.
+- **Try it**: `make up-zoekt` (`docker-compose.zoekt.yml`) indexes the lite extract and serves it.
+- **Tests**: `t/GrepCpan-Zoekt-parity.t` compares `do_search` with and without the index; it skips
+  when the zoekt binaries are missing. The `Dockerfile` builds them in a `zoekt` stage.
+
 ## Configuration
 
 `src/config.yml`:
@@ -102,9 +127,11 @@ tools/                    # pre-commit.pl, check-design-system.pl, check-raw-col
 - `grepcpan.timeout.user_search` (18 s) and `grepcpan.timeout.grep_search` (900 s).
 - `grepcpan.limit.files_per_search` (60) and `grepcpan.limit.files_git_run_bg` (2000).
 - `grepcpan.cookie.history_name` and `history_size`: the recent-searches cookie.
+- The `GREPCPAN_ZOEKT_URL` environment variable turns on the zoekt file index.
 
-Docker: `Dockerfile` (two stages, from `metacpan/metacpan-base`), `docker-compose.yml` plus the
-`.dev`, `.test` and `.test-setup` overrides; environment files in `config/docker-compose.*.env`.
+Docker: `Dockerfile` (a `zoekt` stage, then two stages from `metacpan/metacpan-base`),
+`docker-compose.yml` plus the `.dev`, `.test`, `.test-setup` and `.zoekt` overrides; environment
+files in `config/docker-compose.*.env`.
 
 ## Deployment
 

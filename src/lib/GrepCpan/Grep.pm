@@ -5,6 +5,7 @@ use GrepCpan::std;
 
 use Git::Repository ();
 use Sereal          ();
+use GrepCpan::Zoekt ();
 
 =pod
 
@@ -19,7 +20,7 @@ grepcpan@grep.cpan.me [~/minicpan_grep.git]# time git grep -C15 -n xyz HEAD | he
 use Simple::Accessor qw{
     config git cache distros_per_page search_context
     search_context_file search_context_distro
-    git_binary root HEAD
+    git_binary root HEAD zoekt
 };
 
 use POSIX              qw{:sys_wait_h setsid};
@@ -60,6 +61,15 @@ sub _build_git_binary($self) {
     chomp $git;
 
     return $git;
+}
+
+# set GREPCPAN_ZOEKT_URL to list the matching files from a zoekt index
+sub _build_zoekt($self) {
+
+    my $url = $ENV{GREPCPAN_ZOEKT_URL};
+    return 0 unless length( $url // q{} );
+
+    return GrepCpan::Zoekt->new( url => $url );
 }
 
 sub _build_HEAD($self) {
@@ -795,13 +805,14 @@ sub _get_match_cache(
 
     my $raw_limit = $self->config()->{limit}->{files_git_run_bg};
 
-    my $list_files = $self->run_git_cmd_limit(
+    my $list_files = $self->_zoekt_list_files( \@git_cmd, $raw_limit )
+        // $self->run_git_cmd_limit(
         cache_file       => $raw_cache_file,
         cmd              => [@git_cmd],     # git command
         limit            => $limit,
         limit_bg_process => $raw_limit,     #files_git_run_bg
                                             #pre_run => sub { chdir($gitdir) }
-    );
+        );
 
     # remove the final marker if there
     my $search_in_progress = 1;
@@ -848,6 +859,27 @@ sub _get_match_cache(
     }
 
     return $cache;
+}
+
+# The files git grep -l would list, from the zoekt index, ending with
+# END_OF_FILE_MARKER as a finished git run does; undef runs git grep instead.
+sub _zoekt_list_files ( $self, $git_cmd, $limit ) {
+
+    my $zoekt = $self->zoekt or return undef;
+
+    # grep -l [-i] <flavor> -e <search> -- <pathspecs>: read back the git run
+    my ($dashes) = grep { $git_cmd->[$_] eq q{--} } 0 .. $#$git_cmd;
+    my $caseinsensitive = grep { $_ eq q{-i} } @$git_cmd[ 0 .. $dashes - 4 ];
+    my ( $flavor, $search ) = @$git_cmd[ $dashes - 3, $dashes - 1 ];
+
+    my $query = GrepCpan::Zoekt::query( $search, $flavor, $caseinsensitive,
+        [ @$git_cmd[ $dashes + 1 .. $#$git_cmd ] ] ) // return undef;
+
+    my $files = $zoekt->list_files( $query, $self->HEAD, $limit )
+        // return undef;
+    splice( @$files, $limit ) if @$files > $limit;
+
+    return [ @$files, END_OF_FILE_MARKER() ];
 }
 
 sub massage_filepath ($line) {

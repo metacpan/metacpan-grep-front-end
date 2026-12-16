@@ -11,16 +11,16 @@ use GrepCpan::Grep;
 
 use File::Temp ();
 use File::Path ();
+use File::Spec ();
 
 # do_search runs the pattern the user typed, unchanged (issue #41)
 
-my $git = ( grep { -x $_ } qw{ /opt/homebrew/bin/git /usr/bin/git } )[0]
+my ($git) = grep { -x $_ } map {"$_/git"} File::Spec->path
     or skip_all 'missing git binary';
 
 $grepcpan::VERSION = q[0.01];
 
-my $tmp
-    = File::Temp->newdir( "grep-regex-XXXXXX", DIR => '/tmp', UNLINK => 1 );
+my $tmp  = File::Temp->newdir( "grep-regex-XXXXXX", TMPDIR => 1 );
 my $repo = $tmp->dirname . '/repo';
 
 my %files = (

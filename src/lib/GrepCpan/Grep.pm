@@ -450,6 +450,9 @@ sub _do_search ( $self, %opts ) {
         my ( $new_line, $prefix ) = ( $1, $2 );
 
         $start_line //= $new_line;
+
+        # git prints bytes: decode before cutting so no character is split
+        $line = Encode::decode( 'UTF-8', $line );
         if ( length($line) > 250 )
         {    # max length autorized ( js minified & co )
             $line = substr( $line, 0, 250 ) . '...';

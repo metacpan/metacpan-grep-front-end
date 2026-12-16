@@ -122,6 +122,7 @@ and which lines are the one matching your query.</p>
 <li><b>qft:</b> string for the file type filter pattern (optional)</li>
 <li><b>f:</b> string for a specific file name filter pattern (optional)</li>
 <li><b>p:</b> integer for the page number. As the WebUI this is using pagination (optional - default 1)</li>
+<li><b>default-excludes:</b> boolean 0 or 1, when <b>qifl</b> is empty apply the common exclude rules of the WebUI (optional - default 0)</li>
 </ul>
 
 <hr>

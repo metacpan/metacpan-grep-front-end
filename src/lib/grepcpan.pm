@@ -37,8 +37,19 @@ my $CSP = join '; ',
     q{form-action 'self'},
     q{frame-ancestors 'self'};
 
+# Security headers on every response; X-Frame-Options covers browsers without frame-ancestors.
+my %SECURITY_HEADERS = (
+    'Content-Security-Policy' => $CSP,
+    'X-Frame-Options'         => 'SAMEORIGIN',
+    'X-Content-Type-Options'  => 'nosniff',
+    'Referrer-Policy'         => 'strict-origin-when-cross-origin',
+    'Permissions-Policy'      => 'geolocation=(), microphone=(), camera=()',
+    'X-Permitted-Cross-Domain-Policies' => 'none',
+);
+
 hook after => sub ($response) {
-    $response->header( 'Content-Security-Policy' => $CSP );
+    $response->header( $_ => $SECURITY_HEADERS{$_} )
+        for keys %SECURITY_HEADERS;
 };
 
 my $COOKIE_LAST_SEARCH = $Config->{'cookie'}->{'history_name'}
@@ -212,7 +223,9 @@ sub _update_history_cookie ($params)
         cookie
             $COOKIE_LAST_SEARCH =>
             Encode::encode( 'UTF-8', join( $separator, @last_searches ) ),
-            expires => "21 days";
+            expires   => "21 days",
+            http_only => 1,
+            same_site => 'Lax';
     }
 
     # return structured data for the template

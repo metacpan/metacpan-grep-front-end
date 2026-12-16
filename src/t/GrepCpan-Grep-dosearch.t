@@ -166,6 +166,14 @@ while ( my ( $name, $opts ) = $iterator->() ) {
 
     my $query = $grep->do_search(%$opts);
     is( $query, $query_looks_sane, $name ) or diag explain $query;
+
+    my @repeated;
+    foreach my $result ( @{ $query->{results} } ) {
+        my %seen;
+        push @repeated, map {"$result->{distro}/$_->{file}"}
+            grep { $seen{ $_->{file} }++ } @{ $result->{matches} };
+    }
+    is \@repeated, [], "$name: each file is listed once";
 }
 
 done_testing;

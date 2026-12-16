@@ -43,16 +43,6 @@ var MetaCPANGrep = {
     if (ignoreInput) ignoreInput.placeholder = this.defaultIgnoreList;
   },
 
-  setupIgnoreList: function() {
-    var ignoreInput = document.getElementById('ignore-files-input');
-    if (!ignoreInput) return;
-    if (this.isDefaultIgnoreList(ignoreInput.value)) {
-      ignoreInput.value = "";
-    } else {
-      ignoreInput.value = this.defaultIgnoreList;
-    }
-  },
-
   updateIgnoreListCheckbox: function() {
     var ignoreInput = document.getElementById('ignore-files-input');
     var checkbox = document.getElementById('ci-default-excludes');
@@ -83,7 +73,6 @@ var MetaCPANGrep = {
     'search-input',
     'qft',
     'qd',
-    'qifl',
   ],
 
   globalSetup: function() {
@@ -128,10 +117,6 @@ document.addEventListener('DOMContentLoaded', function() {
   var perlFilter = document.getElementById('ci-perl-filter');
   if (perlFilter) {
     perlFilter.addEventListener('click', function() { MetaCPANGrep.setupPerlFilter(); });
-  }
-  var defaultExcludes = document.getElementById('ci-default-excludes');
-  if (defaultExcludes) {
-    defaultExcludes.addEventListener('click', function() { MetaCPANGrep.setupIgnoreList(); });
   }
 
   MetaCPANGrep.globalSetup();

@@ -871,7 +871,8 @@ sub run_git_cmd_limit ( $self, %opts ) {
         }
         else {
             # return the content of our current cache from previous run
-            open( my $fh, '<', $cache_file ) or return [];
+            open( my $fh, '<', $cache_file )
+                or die "Cannot read cache file $cache_file: $!";
             my @from_cache = <$fh>;
             close($fh);
             chomp @from_cache;

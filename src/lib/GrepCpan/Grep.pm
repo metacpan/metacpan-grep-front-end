@@ -785,10 +785,12 @@ sub _get_match_cache(
         push @git_cmd, $rules->@*;
     }
 
-    # fallback to a shorter search ( and a different cache )
+    # fallback to a shorter search ( and a different cache ): requests with
+    # different inputs share it, so the adjustments come from this request
     my $cache_file = $self->_get_cache_file( [@git_cmd] );
     if ( my $load = $self->_load_cache($cache_file) ) {
-        return $load if $load;
+        $load->{adjusted_request} = $adjusted_request;
+        return $load;
     }
 
     my $raw_cache_file = $cache_file . q{.raw};

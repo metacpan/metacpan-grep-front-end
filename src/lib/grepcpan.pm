@@ -176,6 +176,8 @@ get '/api/search' => sub {
         ignore_files    => $ignore_files,
     );
 
+    # the JSON keeps adjusted_request: the error and corrected value of each
+    # rejected input, the alerts and form values /search shows
     content_type 'application/json';
     return to_json $query;
 };

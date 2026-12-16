@@ -906,16 +906,16 @@ sub run_git_cmd_limit ( $self, %opts ) {
             while ( my $line = readline($from_kid) ) {
                 chomp $line;
                 if ( $c == 1 && $line eq TOO_BUSY_MARKER() ) {
-                    return [];
+                    last;
                 }
                 push @lines, $line;
                 last if ++$c > $limit;
 
                 last if $line eq END_OF_FILE_MARKER();
             }
-            alarm(0);
             1;
-        };    # or warn $@;
+        };
+        alarm(0);    # also on the too-busy and the timeout paths
         close($from_kid);
         kill 'USR1' => $child_pid;
         while ( waitpid( -1, WNOHANG ) > 0 ) {

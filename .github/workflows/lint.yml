@@ -48,6 +48,15 @@ jobs:
         run: perl tools/check-design-system.pl
       - name: No raw colour outside the design system
         run: perl tools/check-raw-colours.pl
+      - name: No design slop in the gallery (impeccable detector, desktop and narrow)
+        env:
+          DO_NOT_TRACK: "1"
+          IMPECCABLE_NO_UPDATE_CHECK: "1"
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 -d design-system &
+          sleep 1
+          npx -y impeccable@4.13.16 detect --github http://127.0.0.1:8765/gallery.html
+          npx -y impeccable@4.13.16 detect --github --viewport 390x844 http://127.0.0.1:8765/gallery.html
 
   pr-title:
     name: PR title

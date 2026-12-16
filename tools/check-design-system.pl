@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 
-# Checks design-system/: DESIGN.md and tokens.css name the same colours, the two
+# Checks the root DESIGN.md and design-system/tokens.css name the same colours, the two
 # dark blocks of tokens.css are equal, every text colour reaches 4.5:1 on its
 # backgrounds in both themes, components.css holds no raw colour or size and uses
 # only defined tokens, gallery.html shows every colour, and the copies in
@@ -11,6 +11,7 @@ use v5.36;
 
 my $dir    = shift @ARGV // 'design-system';
 my $public = shift @ARGV // 'src/public/design-system';
+my $doc    = shift @ARGV // 'DESIGN.md';
 
 # the runtime files `make design-system` copies into src/public/
 my @RUNTIME = qw(tokens.css components.css theme.js);
@@ -95,7 +96,7 @@ sub contrast ( $x, $y ) {
     return ( $hi + 0.05 ) / ( $lo + 0.05 );
 }
 
-my $design = slurp("$dir/DESIGN.md");
+my $design = slurp($doc);
 my $css    = slurp("$dir/tokens.css");
 
 my $light       = front_matter_colors( $design, 'colors' );

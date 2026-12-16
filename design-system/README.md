@@ -4,7 +4,7 @@ The design system of grep.metacpan.org. Start here for any change a user can see
 
 | File | What it is |
 |---|---|
-| `DESIGN.md` | The source of truth: the tokens (front matter) and the rules for using them. |
+| [`../DESIGN.md`](../DESIGN.md) | The source of truth, at the repository root: the tokens (front matter) and the rules for using them. |
 | `tokens.css` | The same tokens as CSS custom properties, light and dark themes. |
 | `components.css` | Every UI part, drawn once with tokens only. Every class starts with `gc-`. |
 | `theme.js` | The theme toggle: a `[data-theme-toggle]` button switches light and dark and remembers the choice. |
@@ -20,7 +20,7 @@ it). Every page uses the design system; no file is exempt.
 
 To change a token:
 
-1. Edit `DESIGN.md` and `tokens.css` together (the dark values sit twice in `tokens.css`).
+1. Edit the root `DESIGN.md` and `tokens.css` together (the dark values sit twice in `tokens.css`).
 2. Check the contrast of each changed text colour on its backgrounds (4.5:1 or more).
 3. Run `perl tools/check-design-system.pl` from the repository root (CI runs it too). It also
    refuses a raw colour or size in `components.css`, an undefined token, and a colour with no

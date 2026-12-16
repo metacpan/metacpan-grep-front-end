@@ -7,31 +7,24 @@ the API is not versionned yet, but if a number should be picked '0.0' will be th
 </p>
 
 <h2>Basic concepts</h2>
-<p>
-The API is built around these simple concepts:
+<p>The API is built around these simple concepts:</p>
 <ul>
 	<li>simple http GET queries</li>
 	<li>the output format is JSON</li>
-	<li>just add the '/api' prefix to any of your search, and you should be to go !</li>	
+	<li>just add the '/api' prefix to any of your search, and you should be to go !</li>
 </ul>
 
-Here is a simple example:
+<p>Here is a simple example:</p>
 
-if you are browsing grep.metacpan.org, just copy paste your URL which should looks like this
-<pre>
-	https://grep.metacpan.org/api/search?q=test&qd=&qft=
-</pre>
+<p>if you are browsing grep.metacpan.org, just copy paste your URL which should looks like this</p>
+<pre>https://grep.metacpan.org/api/search?q=test&amp;qd=&amp;qft=</pre>
 
-You just want to add the <b>/api/</b> prefix to your URI
-<pre>
-	curl -X GET 'https://grep.metacpan.org/api/search?q=test&qd=&qft' | json
-</pre>
-
-</p>
+<p>You just want to add the <b>/api/</b> prefix to your URI</p>
+<pre>curl -X GET 'https://grep.metacpan.org/api/search?q=test&amp;qd=&amp;qft' | json</pre>
 
 <h2>The Output Format</h2>
 
-The format is not definitive and still in an early stage development, but here's what it should looks like
+<p>The format is not definitive and still in an early stage development, but here's what it should looks like</p>
 
 <h3>Keys used at the main level of the output format</h3>
 <ul>
@@ -44,11 +37,11 @@ The format is not definitive and still in an early stage development, but here's
 </ul>
 
 <h3>The results values</h3>
-The match of your query are stored in the <b>results</b> array at the main level.
+<p>The match of your query are stored in the <b>results</b> array at the main level.
 This is a list hashes of all matching results. Where each hash describes the results
-for a specific distribution.
+for a specific distribution.</p>
 
-The format of a distribution result is the following:
+<p>The format of a distribution result is the following:</p>
 <ul>
 <li><b>files:</b> list of all files for this distribution matching your query</li>
 <li><b>matches:</b> list of array representing all matching codeblocks for a file</li>
@@ -57,9 +50,9 @@ The format of a distribution result is the following:
 </ul>
 
 <h3>Codeblock structure</h3>
-A codeblock represent the output of git grep with some context,
+<p>A codeblock represent the output of git grep with some context,
 so we need to indicate which line is the first one in the code extract
-and which lines are the one matching your query.
+and which lines are the one matching your query.</p>
 <ul>
 <li><b>matchlines:</b> array of integers listing all the file line number matching the query.</li>
 <li><b>code:</b> code extract for the match with some context</li>
@@ -67,7 +60,7 @@ and which lines are the one matching your query.
 </ul>
 
 <h3>The sumup statistics</h3>
-Basic metrics about your query, you can know how many distributions and files match your query.
+<p>Basic metrics about your query, you can know how many distributions and files match your query.</p>
 
 <ul>
 	<li><b>distros:</b> integer value with the number of total distributions matching your query</li>
@@ -120,7 +113,7 @@ Basic metrics about your query, you can know how many distributions and files ma
 
 <h2>Adding a filter to your query</h2>
 
-Here are the valid parameters for your http query:
+<p>Here are the valid parameters for your http query:</p>
 
 <ul>
 <li><b>q:</b> string for the query pattern (required)</li>
@@ -132,16 +125,15 @@ Here are the valid parameters for your http query:
 </ul>
 
 <hr>
-Some API queries samples:
-<br>
-- search for 'test' among all CPAN distributions:
-<a href="https://grep.metacpan.org/api/search?q=test">/api/search?q=test</a>
-<br>
-- case insensitive search for 'test' among all CPAN distributions:
-<a href="https://grep.metacpan.org/api/search?q=test&qci=1">/api/search?q=test&qci=1</a>
-<br>
-- search for 'test' among all distributions matching '*snap*':
-<a href="https://grep.metacpan.org/api/search?q=test&qd=snap">/api/search?q=test&qd=*snap*</a>
+<p>Some API queries samples:</p>
+<ul>
+<li>search for 'test' among all CPAN distributions:
+<a href="https://grep.metacpan.org/api/search?q=test">/api/search?q=test</a></li>
+<li>case insensitive search for 'test' among all CPAN distributions:
+<a href="https://grep.metacpan.org/api/search?q=test&amp;qci=1">/api/search?q=test&amp;qci=1</a></li>
+<li>search for 'test' among all distributions matching '*snap*':
+<a href="https://grep.metacpan.org/api/search?q=test&amp;qd=snap">/api/search?q=test&amp;qd=*snap*</a></li>
+</ul>
 <hr>
 
 <h2>Thumb Rules</h2>

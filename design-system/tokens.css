@@ -37,6 +37,8 @@
   --border-width: 1px;
   --bar-height: 56px;
   --content-max: 1200px;
+  --measure: 55ch;
+  --underline-offset: .2em;
 
   /* motion and layers */
   --dur-fast: 120ms;

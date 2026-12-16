@@ -24,7 +24,8 @@ ok $res->is_success, '[GET /api/search with f] successful';
 
 my $json  = JSON::MaybeXS::decode_json( $res->content );
 my @files = map {
-    map { $_->{file} } $_->{matches}->@*
+    map { $_->{file} }
+        $_->{matches}->@*
 } $json->{results}->@*;
 is \@files, [$file], 'only the file named by f is returned'
     or diag( explain($json) );

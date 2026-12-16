@@ -123,6 +123,7 @@ and which lines are the one matching your query.</p>
 <li><b>f:</b> string for one file path inside the distribution, used with an exact <b>qd</b> (optional). Example: <code>lib/Try/Tiny.pm</code></li>
 <li><b>qifl:</b> string for ignore files filter pattern, comma-separated (optional). Example: <code>*.t,ppport.h</code></li>
 <li><b>p:</b> integer for the page number. As the WebUI this is using pagination (optional - default 1)</li>
+<li><b>default-excludes:</b> boolean 0 or 1, when <b>qifl</b> is empty apply the common exclude rules of the WebUI (optional - default 0)</li>
 </ul>
 
 <hr>

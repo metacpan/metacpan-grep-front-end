@@ -81,7 +81,7 @@ get '/search' => sub {
         qft => param('qft'),    # filetype
         qd  => param('qd'),     # distro
         qls => param('qls'),    # only list files
-        qifl => param('qifl'),  # ignore files
+        qifl => _with_default_excludes( param('qifl') ),  # ignore files
     );
 
     my $qci          = param('qci');       # case insensitive
@@ -153,7 +153,7 @@ get '/api/search' => sub {
     my $qci          = param('qci');      # case insensitive
     my $page         = param('p') || 1;
     my $file         = param('f');
-    my $ignore_files = param('qifl');
+    my $ignore_files = _with_default_excludes( param('qifl') );
 
     my $query = $grep->do_search(
         search          => $q,
@@ -172,6 +172,15 @@ get '/api/search' => sub {
 ###
 ### dummies helpers
 ###
+
+# default-excludes=1 fills an empty qifl with the common exclude rules of
+# config.yml: the checkbox works without JS, and an API call opts in alike.
+sub _with_default_excludes ($qifl) {
+    return $qifl if defined $qifl && length $qifl;
+    return param('default-excludes')
+        ? $Config->{'default_ignore_files'}
+        : $qifl;
+}
 
 sub _update_history_cookie ($params)
 {    # and return the human version list in all cases...

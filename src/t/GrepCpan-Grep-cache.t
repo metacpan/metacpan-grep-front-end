@@ -141,6 +141,19 @@ $grep->{cache} = $cache_dir;
     ok !defined $result || !length($result), 'empty path returns falsy';
 }
 
+# --- run_git_cmd_limit: a finished raw cache ---
+
+{
+    my $raw = "$cache_dir/test-read.cache.raw";
+    open( my $fh, '>', $raw ) or die "Cannot write $raw: $!";
+    print {$fh} "distros/A/Acme/lib/A.pm\ndistros/B/Bar/lib/B.pm\n";
+    close $fh;
+
+    is $grep->run_git_cmd_limit( cache_file => $raw, cmd => ['grep'] ),
+        [ 'distros/A/Acme/lib/A.pm', 'distros/B/Bar/lib/B.pm' ],
+        'a raw cache file is read back one chomped line per entry';
+}
+
 # --- cache_cleanup ---
 
 {

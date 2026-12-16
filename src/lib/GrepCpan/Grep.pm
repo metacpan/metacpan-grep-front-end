@@ -25,7 +25,7 @@ use Simple::Accessor qw{
 use POSIX              qw{:sys_wait_h setsid};
 use Time::HiRes        ();
 use File::Path         ();
-use File::Slurp        ();
+use File::Slurper      ();
 use IO::Handle         ();
 use Fcntl              qw(:flock SEEK_END);
 
@@ -876,9 +876,8 @@ sub run_git_cmd_limit ( $self, %opts ) {
         }
         else {
             # return the content of our current cache from previous run
-            my @from_cache = File::Slurp::read_file($cache_file);
-            chomp @from_cache;
-            return \@from_cache;
+            # latin-1 keeps the bytes git wrote; read_lines dies on error
+            return [ File::Slurper::read_lines( $cache_file, 'latin-1' ) ];
         }
     }
 

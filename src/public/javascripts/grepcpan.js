@@ -104,9 +104,10 @@ document.addEventListener('keydown', function(e) {
 });
 
 /* Reload the page while a background search runs, with a countdown.
- * No reload for prefers-reduced-motion, and at most MAX_REFRESHES per URL
- * (the background grep times out after 15 minutes). */
-var MAX_REFRESHES = 180;
+ * No reload for prefers-reduced-motion, and at most MAX_REFRESHES per URL:
+ * the background grep times out after grepcpan.timeout.grep_search (900 s). */
+var REFRESH_SECONDS = 5;
+var MAX_REFRESHES = 900 / REFRESH_SECONDS;
 
 function setupAutoRefresh() {
   var notice = document.querySelector('[data-search-in-progress]');
@@ -125,7 +126,7 @@ function setupAutoRefresh() {
     return;
   }
 
-  var remaining = parseInt(notice.getAttribute('data-refresh-seconds'), 10) || 5;
+  var remaining = REFRESH_SECONDS;
   var show = function() {
     countdown.textContent = 'Refreshing in ' + remaining + ' second' + (remaining === 1 ? '' : 's') + '.';
   };
@@ -137,6 +138,19 @@ function setupAutoRefresh() {
     sessionStorage.setItem(key, String(count + 1));
     window.location.reload();
   }, 1000);
+
+  /* Never reload over what the user started: a new search, a link, typing in the form */
+  var stop = function() { clearInterval(timer); };
+  document.addEventListener('submit', stop, true);
+  window.addEventListener('pagehide', stop);
+  document.addEventListener('click', function(e) {
+    if (e.target.closest && e.target.closest('a[href]')) stop();
+  }, true);
+  /* 'input', not 'focusin': the search box has autofocus, so focus alone would always pause */
+  document.addEventListener('input', function() {
+    stop();
+    countdown.textContent = 'Auto-refresh paused.';
+  });
 }
 
 /* Initialize on DOM ready */

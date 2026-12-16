@@ -39,8 +39,8 @@ sub render {
 
 my $running = render(1);
 like $running,
-    qr{<p class="gc-notice" role="status" data-search-in-progress data-refresh-seconds="5">},
-    'the in-progress notice asks for a refresh every 5 seconds';
+    qr{<p class="gc-notice" role="status" data-search-in-progress>},
+    'the in-progress notice asks for a refresh';
 like $running, qr{<span data-refresh-countdown aria-live="off">},
     'the countdown is not announced every second';
 

@@ -103,24 +103,39 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-/* Auto-refresh when a background search is in progress */
+/* Reload the page while a background search runs, with a countdown.
+ * No reload for prefers-reduced-motion, and at most MAX_REFRESHES per URL
+ * (the background grep times out after 15 minutes). */
+var MAX_REFRESHES = 180;
+
 function setupAutoRefresh() {
-  var el = document.getElementById('search-in-progress');
-  if (!el) return;
+  var notice = document.querySelector('[data-search-in-progress]');
+  var countdown = notice && notice.querySelector('[data-refresh-countdown]');
+  var key = 'grepcpan-refresh:' + window.location.href;
+  if (!countdown) {
+    sessionStorage.removeItem(key);
+    return;
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var delay = parseInt(el.getAttribute('data-refresh-delay'), 10) || 5;
-  var remaining = delay;
-  var countdown = document.getElementById('refresh-countdown');
+  var count = parseInt(sessionStorage.getItem(key), 10) || 0;
+  if (count >= MAX_REFRESHES) {
+    sessionStorage.removeItem(key);
+    countdown.textContent = 'The search is still running: refresh the page to see more.';
+    return;
+  }
 
+  var remaining = parseInt(notice.getAttribute('data-refresh-seconds'), 10) || 5;
+  var show = function() {
+    countdown.textContent = 'Refreshing in ' + remaining + ' second' + (remaining === 1 ? '' : 's') + '.';
+  };
+  show();
   var timer = setInterval(function() {
     remaining--;
-    if (countdown) {
-      countdown.innerHTML = 'Auto-refreshing in <b>' + remaining + '</b> second' + (remaining !== 1 ? 's' : '') + '...';
-    }
-    if (remaining <= 0) {
-      clearInterval(timer);
-      window.location.reload();
-    }
+    if (remaining > 0) return show();
+    clearInterval(timer);
+    sessionStorage.setItem(key, String(count + 1));
+    window.location.reload();
   }, 1000);
 }
 

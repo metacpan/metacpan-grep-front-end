@@ -19,7 +19,7 @@
 <p>
 	<b>What about Unicode characters?</b>
 	<br>
-	You cannot use Unicode characters directly as part of your query but you can use <b>code points</b>.
+	Yes: you can type letters from any script directly in your query, or use <b>code points</b>.
 	<br>
 	<i>More details from the <a href="https://perldoc.perl.org/perlunicode">perlunicode manual</a>.</i>
 </p>
@@ -27,8 +27,8 @@
 <p>
 	<b>Any other questions?</b>
 	<br>
-	Join us on <a href="https://web.libera.chat/#metacpan">IRC on Libera Chat, channel #metacpan</a>,
-	or open an issue on our <a href="https://github.com/metacpan/metacpan-grep-front-end">GitHub repository</a>.
+	Open an issue on <a href="https://github.com/metacpan/metacpan-grep-front-end/issues">GitHub</a>,
+	or join us on IRC: <a href="irc://irc.perl.org/metacpan">#metacpan on irc.perl.org</a>.
 </p>
 
 

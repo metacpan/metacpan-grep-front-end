@@ -32,7 +32,7 @@ The more frequently a term is searched for, the faster the grep for that term ge
 
 <p>Read more about how the code is organized by reading our <a href="/source-code">GitHub repositories</a> introduction.
 
-<p>(grep::)?MetaCPAN is <a href="/about/contributors">a community effort</a>. The original idea came about when <a href="https://metacpan.org/author/TODDR">Todd R.</a> was working on the 'dot removal from @INC' (and <a href="http://grep.cpan.me">grep.cpan.me</a> wasn't available at that particular time).</p>
+<p>(grep::)?MetaCPAN is <a href="https://metacpan.org/about/contributors">a community effort</a>. The original idea came about when <a href="https://metacpan.org/author/TODDR">Todd R.</a> was working on the 'dot removal from @INC' (and <a href="http://grep.cpan.me">grep.cpan.me</a> wasn't available at that particular time).</p>
 
 
 <h2 id="helpwanted">Help wanted</h2>

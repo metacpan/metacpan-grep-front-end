@@ -87,26 +87,26 @@ get '/source-code' => sub {
 };
 
 get '/search' => sub {
-    my %i = ( # input
-        q   => param('q'),      # search query
-        qft => param('qft'),    # filetype
-        qd  => param('qd'),     # distro
-        qls => param('qls'),    # only list files
-        qifl => _with_default_excludes( param('qifl') ),  # ignore files
+    my %i = (    # input
+        q    => param('q'),                                 # search query
+        qft  => param('qft'),                               # filetype
+        qd   => param('qd'),                                # distro
+        qls  => param('qls'),                               # only list files
+        qifl => _with_default_excludes( param('qifl') ),    # ignore files
     );
 
-    my $qci          = param('qci');       # case insensitive
-    my $page         = param('p') || 1;
-    my $file         = param('f');
+    my $qci  = param('qci');                                # case insensitive
+    my $page = param('p') || 1;
+    my $file = param('f');
 
-    my $query        = $grep->do_search(
+    my $query = $grep->do_search(
         search          => $i{'q'},
         page            => $page - 1,
         search_distro   => $i{'qd'},  # filter on a distribution
         search_file     => $file,
         filetype        => $i{'qft'},
         caseinsensitive => $qci,
-        list_files      => $i{'qls'},      # not used for now, only impact the view
+        list_files      => $i{'qls'}, # not used for now, only impact the view
         ignore_files    => $i{'qifl'},
     );
 
@@ -135,22 +135,24 @@ get '/search' => sub {
         search_distro => $i{'qd'},
         query         => $query,
         page          => $page,
-        last_searches => _update_history_cookie({
-            q   => $i{'q'},
-            qft => $i{'qft'},
-            qd  => $i{'qd'},
-            qls => $i{'qls'},
-            qci => $qci,
-            qifl => $i{'qifl'},
-        }),
-        nopagination  => $nopagination,
-        show_sumup    => $show_sumup,
-        qft           => $i{'qft'} // '',
-        qd            => $i{'qd'} // '',
-        qls           => $i{'qls'},
-        qci           => $qci,
-        qifl          => $i{'qifl'},
-        alert         => $alerts // {},
+        last_searches => _update_history_cookie(
+            {
+                q    => $i{'q'},
+                qft  => $i{'qft'},
+                qd   => $i{'qd'},
+                qls  => $i{'qls'},
+                qci  => $qci,
+                qifl => $i{'qifl'},
+            }
+        ),
+        nopagination => $nopagination,
+        show_sumup   => $show_sumup,
+        qft          => $i{'qft'} // '',
+        qd           => $i{'qd'}  // '',
+        qls          => $i{'qls'},
+        qci          => $qci,
+        qifl         => $i{'qifl'},
+        alert        => $alerts // {},
     };
 };
 
@@ -176,6 +178,8 @@ get '/api/search' => sub {
         ignore_files    => $ignore_files,
     );
 
+    # the JSON keeps adjusted_request: the error and corrected value of each
+    # rejected input, the alerts and form values /search shows
     content_type 'application/json';
     return to_json $query;
 };
@@ -243,6 +247,7 @@ sub _build_search_entry ($params) {
 }
 
 sub _extract_q ($entry) {
+
     # handle both old format (plain string) and new format (query string)
     if ( $entry =~ m{(?:^|&)q=([^&]*)} ) {
         return uri_unescape($1);
@@ -251,6 +256,7 @@ sub _extract_q ($entry) {
 }
 
 sub _parse_search_entry ($entry) {
+
     # new format: q=foo&qd=Bar&qci=1
     if ( $entry =~ m{(?:^|&)q=} ) {
         my %params;
@@ -260,7 +266,7 @@ sub _parse_search_entry ($entry) {
         }
         return {
             query_string => $entry,
-            display      => uri_unescape($params{q} // ''),
+            display      => uri_unescape( $params{q} // '' ),
         };
     }
 

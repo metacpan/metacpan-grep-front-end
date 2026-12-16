@@ -5,6 +5,8 @@ use Test2::Bundle::Extended;
 use Test2::Tools::Explain;
 use Test2::Plugin::NoWarnings;
 
+use FindBin;
+
 use GrepCpan::Grep;
 
 my $config = {
@@ -52,6 +54,11 @@ is $grep->_parse_query_filetype('.pm,..,.pl'), undef, 'double dots in list rejec
 # invalid characters filtered
 is $grep->_parse_query_filetype('.pm, <script>, .pl'), ['.pm', '.pl'],
     'invalid chars filtered out';
+
+# glob ? character (single-character wildcard)
+is $grep->_parse_query_filetype('*.p?'), ['*.p?'], 'glob ? preserved';
+is $grep->_parse_query_filetype('*.p?, *.conf'), [ '*.p?', '*.conf' ],
+    'glob ? with other extensions';
 
 # --- _parse_and_check_query_filetype ---
 
@@ -102,6 +109,25 @@ is $grep->_parse_ignore_files(''), undef, 'empty returns undef';
 {
     my $result = $grep->_parse_ignore_files('*.p[ml]');
     is $result, [':!*.p[ml]'], 'ignore with character class preserved';
+}
+
+# glob ? character in ignore patterns
+{
+    my $result = $grep->_parse_ignore_files('*.p?, /t/*');
+    is $result, [ ':!*.p?', ':!/*/t/*' ], 'ignore glob ? preserved';
+}
+
+# every entry of the browser's default exclude list reaches git
+{
+    my $js = "$FindBin::Bin/../public/javascripts/grepcpan.js";
+    open my $fh, '<', $js or die "$js: $!";
+    my ($list) = map { m{defaultIgnoreList:\s*"([^"]+)"} ? $1 : () } <$fh>;
+    ok $list, 'found defaultIgnoreList in grepcpan.js';
+    my @entries = split /\s*,\s*/, $list;
+    my $result  = $grep->_parse_ignore_files($list);
+    is scalar @$result, scalar @entries, 'no default exclude rule is dropped';
+    is [ grep {m{\?}} @entries ], [],
+        'no entry uses a regex ? (git reads ? as one character)';
 }
 
 # directory traversal blocked

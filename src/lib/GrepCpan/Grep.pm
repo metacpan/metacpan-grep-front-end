@@ -593,7 +593,11 @@ sub _save_cache ( $self, $cache_file, $cache ) {
     # cache is disabled
     return if $self->config()->{nocache};
 
-    Sereal::write_sereal( $cache_file, $cache );
+    # write aside then rename: a reader sees no file or a complete one
+    my $tmp_file = "$cache_file.tmp.$$";
+    Sereal::write_sereal( $tmp_file, $cache );
+    rename( $tmp_file, $cache_file )
+        or die "Cannot rename $tmp_file to $cache_file: $!";
 
     my $raw_cache_file = $cache_file . '.raw';
     unlink($raw_cache_file) if -e $raw_cache_file;

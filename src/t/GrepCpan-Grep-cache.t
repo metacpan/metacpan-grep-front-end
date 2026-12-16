@@ -195,4 +195,32 @@ $grep->{cache} = $cache_dir;
     like $warnings[0], qr/Corrupt cache file/, 'warning mentions corruption';
 }
 
+# --- _save_cache atomicity: a crash mid-write keeps the previous cache ---
+
+{
+    my $cache_file = "$cache_dir/atomic.cache";
+    $grep->_save_cache( $cache_file, { search => 'before' } );
+
+    {
+        no warnings 'redefine';
+        local *Sereal::write_sereal = sub {
+            my ($file) = @_;
+            open my $fh, '>', $file or die "Cannot write $file: $!";
+            print {$fh} "partial";
+            close $fh;
+            die "crash during write\n";
+        };
+        ok !eval { $grep->_save_cache( $cache_file, { search => 'after' } ); 1 },
+            'interrupted write dies';
+    }
+
+    is $grep->_load_cache($cache_file)->{search}, 'before',
+        'interrupted write leaves the previous cache intact';
+
+    $grep->_save_cache( $cache_file, { search => 'after' } );
+    ok !-e "$cache_file.tmp.$$", 'no temporary file left by a complete write';
+    is $grep->_load_cache($cache_file)->{search}, 'after',
+        'complete write replaces the cache';
+}
+
 done_testing;

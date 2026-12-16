@@ -10,6 +10,7 @@ requires "Plack"                       => 0;
 requires "Plack::Middleware"           => 0;
 requires "Plack::Middleware::Deflater" => 0;
 requires "Plack::Handler::Starman"     => 0;
+requires "File::Slurper"               => 0;
 requires "Fcntl"                       => 0;
 requires "FindBin"                     => 0;
 requires "Cpanel::JSON::XS"            => 0;

@@ -103,6 +103,56 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
+/* Reload the page while a background search runs, with a countdown.
+ * No reload for prefers-reduced-motion, and at most MAX_REFRESHES per URL:
+ * the background grep times out after grepcpan.timeout.grep_search (900 s). */
+var REFRESH_SECONDS = 5;
+var MAX_REFRESHES = 900 / REFRESH_SECONDS;
+
+function setupAutoRefresh() {
+  var notice = document.querySelector('[data-search-in-progress]');
+  var countdown = notice && notice.querySelector('[data-refresh-countdown]');
+  var key = 'grepcpan-refresh:' + window.location.href;
+  if (!countdown) {
+    sessionStorage.removeItem(key);
+    return;
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var count = parseInt(sessionStorage.getItem(key), 10) || 0;
+  if (count >= MAX_REFRESHES) {
+    sessionStorage.removeItem(key);
+    countdown.textContent = 'The search is still running: refresh the page to see more.';
+    return;
+  }
+
+  var remaining = REFRESH_SECONDS;
+  var show = function() {
+    countdown.textContent = 'Refreshing in ' + remaining + ' second' + (remaining === 1 ? '' : 's') + '.';
+  };
+  show();
+  var timer = setInterval(function() {
+    remaining--;
+    if (remaining > 0) return show();
+    clearInterval(timer);
+    sessionStorage.setItem(key, String(count + 1));
+    window.location.reload();
+  }, 1000);
+
+  /* Never reload over what the user started: a new search, a link, typing in the form */
+  var stop = function() { clearInterval(timer); };
+  document.addEventListener('submit', stop, true);
+  window.addEventListener('pagehide', stop);
+  document.addEventListener('click', function(e) {
+    if (e.target.closest && e.target.closest('a[href]')) stop();
+  }, true);
+  /* 'input', not 'focusin': the search box has autofocus, so focus alone would always pause */
+  document.addEventListener('input', function() {
+    stop();
+    countdown.textContent = 'Auto-refresh paused.';
+  });
+}
+
 /* Initialize on DOM ready */
 document.addEventListener('DOMContentLoaded', function() {
   if (document.querySelector('[data-homepage]')) MetaCPANGrep.homepageSetup();
@@ -121,6 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   MetaCPANGrep.globalSetup();
   MetaCPANGrep.updateIgnoreListCheckbox();
+  setupAutoRefresh();
 
   var ignoreInput = document.getElementById('ignore-files-input');
   if (ignoreInput) {

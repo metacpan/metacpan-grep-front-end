@@ -1,54 +1,68 @@
 use v5.36;
 
-use Test2::Bundle::Extended;
+use Test2::V0;
 use Test2::Plugin::NoWarnings;
 
-use Encode ();
 use GrepCpan::Grep;
 
-my $trunc = \&GrepCpan::Grep::_truncate_bytes_utf8_safe;
+use File::Temp ();
+use File::Path ();
+use File::Spec ();
 
-# Helper: assert the result is well-formed UTF-8 (strict decode does not die).
-sub is_valid_utf8 ($bytes) {
-    my $ok = eval { Encode::decode( 'UTF-8', $bytes, Encode::FB_CROAK() ); 1 };
-    return $ok ? 1 : 0;
-}
+# do_search returns code lines as characters, cut at 250 of them
 
-# ASCII shorter than the limit is returned untouched.
-is $trunc->( 'hello', 250 ) => 'hello', 'short ASCII unchanged';
+my ($git) = grep { -x $_ } map {"$_/git"} File::Spec->path
+    or skip_all 'missing git binary';
 
-# Pure ASCII longer than the limit cuts at exactly $max bytes.
-my $ascii = 'a' x 300;
-is length( $trunc->( $ascii, 250 ) ) => 250, 'ASCII truncated to 250 bytes';
+$grepcpan::VERSION = q[0.01];
 
-# A multibyte char straddling the cut boundary must not be split.
-# 'é' is 2 bytes in UTF-8 (0xC3 0xA9). Pad so byte 250 lands mid-char.
+my $tmp  = File::Temp->newdir( "grep-truncate-XXXXXX", TMPDIR => 1 );
+my $repo = $tmp->dirname . '/repo';
+
+# 'a' x 249 puts the byte cut at 250 inside the first 2-byte 'é'
+my $long = ( 'a' x 249 ) . ( "\x{E9}" x 20 );
+my $path = "$repo/distros/L/Long-Line/lib/Long/Line.pm";
+File::Path::make_path( $path =~ s{/[^/]+$}{}r );
+open( my $fh, '>:encoding(UTF-8)', $path ) or die "Cannot write $path: $!";
+print {$fh} "my \$short = 'caf\x{E9}';\n$long\n";
+close $fh;
+
+foreach my $cmd (
+    [ 'init', '-q' ],
+    [ 'add',  '.' ],
+    [
+        '-c',     'user.name=t', '-c', 'user.email=t@t',
+        'commit', '-q',          '-m', 'fixture'
+    ],
+    )
 {
-    my $line = ( 'a' x 249 ) . Encode::encode( 'UTF-8', "\x{00E9}" x 20 );
-    my $out  = $trunc->( $line, 250 );
-    ok is_valid_utf8($out), 'boundary-splitting 2-byte char: result is valid UTF-8';
-    ok length($out) <= 250, 'result stays within the byte budget';
-    # The dangling lead byte 0xC3 must have been dropped, not kept.
-    isnt substr( $out, -1 ), "\xC3", 'no trailing partial lead byte';
+    system( $git, '-C', $repo, @$cmd ) == 0 or die "git @$cmd failed";
 }
 
-# 3-byte char (€ = 0xE2 0x82 0xAC) cut with only its lead byte inside.
-{
-    my $euro = Encode::encode( 'UTF-8', "\x{20AC}" );
-    my $line = ( 'a' x 250 ) . $euro . ( 'b' x 50 );
-    my $out  = $trunc->( $line, 251 );    # keeps 250 'a' + only 0xE2
-    ok is_valid_utf8($out), '3-byte char split after lead byte: valid UTF-8';
-    is $out => 'a' x 250, 'incomplete 3-byte sequence dropped entirely';
-}
+my $grep = GrepCpan::Grep->new(
+    config => {
+        binaries => { git       => $git },
+        cache    => { directory => $tmp->dirname . '/cache', version => '1' },
+        gitrepo    => $repo,
+        maxworkers => '1',
+        nocache    => '1',
+        limit      => {
+            distros_per_page      => '30',
+            files_git_run_bg      => '2000',
+            files_per_search      => '60',
+            search_context        => '5',
+            search_context_distro => '10',
+            search_context_file   => '60',
+        },
+        timeout => { grep_search => '900', user_search => '18' },
+    }
+);
 
-# A complete multibyte char ending exactly at the boundary is preserved.
-{
-    my $euro = Encode::encode( 'UTF-8', "\x{20AC}" );          # 3 bytes
-    my $line = ( 'a' x 247 ) . $euro . ( 'b' x 50 );           # euro ends at byte 250
-    my $out  = $trunc->( $line, 250 );
-    ok is_valid_utf8($out), 'complete char at boundary: valid UTF-8';
-    is length($out) => 250, 'complete char kept, full budget used';
-    is substr( $out, -3 ) => $euro, 'trailing euro sign intact';
-}
+my $query = $grep->do_search( search => 'aaaa' );
+my @lines = split /\n/, $query->{results}[0]{matches}[0]{blocks}[0]{code};
+
+is \@lines,
+    [ "my \$short = 'caf\x{E9}';", substr( $long, 0, 250 ) . '...' ],
+    'lines are decoded, and the long one keeps 250 characters';
 
 done_testing;

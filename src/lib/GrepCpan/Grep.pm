@@ -33,6 +33,7 @@ use FindBin;
 use utf8;
 
 use Digest::MD5 qw( md5_hex );
+use Encode      ();
 
 use constant END_OF_FILE_MARKER => qq{##______END_OF_FILE_MARKER______##};
 use constant TOO_BUSY_MARKER    => qq{##______TOO_BUSY_MARKER______##};
@@ -229,28 +230,6 @@ sub _get_git_grep_flavor($s) {
     return q{--fixed-string}
         if !defined $s || $s =~ qr{^[\p{L}\p{M}0-9&_'"~:;<>,/ =]+$};
     return q{-P};
-}
-
-# Truncate a byte string to at most $max bytes without splitting a UTF-8
-# multibyte character. git output reaches us as raw bytes; a naive
-# substr($line, 0, 250) can cut mid-codepoint and emit an invalid UTF-8
-# sequence that renders as garbage. A multibyte char is a lead byte
-# (0xC0-0xFF) followed by continuation bytes (0x80-0xBF); if the cut left an
-# incomplete sequence at the tail, drop it.
-sub _truncate_bytes_utf8_safe ( $str, $max ) {
-    return $str if length($str) <= $max;
-    my $out = substr( $str, 0, $max );
-    if ( $out =~ /([\xC0-\xFF][\x80-\xBF]*)\z/ ) {
-        my $seq  = $1;
-        my $lead = ord( substr( $seq, 0, 1 ) );
-        my $need
-            = $lead >= 0xF0 ? 4
-            : $lead >= 0xE0 ? 3
-            : $lead >= 0xC0 ? 2
-            :                 1;
-        substr( $out, -length($seq) ) = '' if length($seq) < $need;
-    }
-    return $out;
 }
 
 # Validate a search string as a PCRE pattern.
@@ -457,9 +436,12 @@ sub _do_search ( $self, %opts ) {
         my ( $new_line, $prefix ) = ( $1, $2 );
 
         $start_line //= $new_line;
+
+        # git prints bytes: decode before cutting so no character is split
+        $line = Encode::decode( 'UTF-8', $line );
         if ( length($line) > 250 )
         {    # max length autorized ( js minified & co )
-            $line = _truncate_bytes_utf8_safe( $line, 250 ) . '...';
+            $line = substr( $line, 0, 250 ) . '...';
         }
         if ( !defined $line_number || $new_line == $line_number + 1 ) {
 

@@ -9,7 +9,7 @@ use Test2::Plugin::NoWarnings;
 use GrepCpan::Grep;
 
 my @tests = (
-    [ qq{some\ttabs\t\t} => q{some.tabs..} ],
+    [ qq{one\nline\n} => q{oneline} ],
     [
         q{somethïng diffêrènt with àccęnts} =>
             q{somethïng diffêrènt with àccęnts}
@@ -21,7 +21,9 @@ my @preserve = (
     "Something to drink",           "with some 123456789 numbers",
     q{and now some quotes '"' <--}, q{some\tescaped\ttabs\t\t},
     q[.*:;{}&-?()<>()@$|=],         q{()},
-    q{日本語テスト},                  q{café résumé naïve},
+    q{日本語テスト},                      q{café résumé naïve},
+    qq{some\ttabs\t\t},             q{\(\{\d+(,\d+)?\}},
+    q{\bOff\s*\(},                  q{a+b # c `d` €},
 );
 
 push @tests, map { [ $_, $_ ] } @preserve;

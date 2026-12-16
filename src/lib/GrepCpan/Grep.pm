@@ -922,11 +922,12 @@ sub run_git_cmd_limit ( $self, %opts ) {
         # in kid process
         close($from_kid);
         local $| = 1;
-
-        # once the parent stops reading, a write to the pipe fails with EPIPE
-        local $SIG{'PIPE'} = 'IGNORE';
         my $current_pid       = $$;
         my $can_write_to_pipe = 1;
+
+        # stop writing once the parent stops reading; a caught signal,
+        # unlike 'IGNORE', goes back to its default when git is exec'd
+        local $SIG{'PIPE'} = sub { $can_write_to_pipe = 0 };
         local $SIG{'USR1'} = sub {
             $can_write_to_pipe = 0;
             close($CW);

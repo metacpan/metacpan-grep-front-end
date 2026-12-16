@@ -866,27 +866,22 @@ sub run_git_cmd_limit ( $self, %opts ) {
 
     if ( $cache_file && -e $cache_file && !$self->config()->{nocache} ) {
 
-        # check if the file is empty and has more than X seconds
-
         while ( waitpid( -1, WNOHANG ) > 0 ) {
             1;
         };    # catch any zombies we could have from previous run
 
-        if ( -z $cache_file ) {    # the file is empty
-            my ( $mtime, $ctime ) = ( stat($cache_file) )[ 9, 10 ];
-            $mtime //= 0;
-            $ctime //= 0;
+        # latin-1 keeps the bytes git wrote; read_lines dies on error
+        my @from_cache = File::Slurper::read_lines( $cache_file, 'latin-1' );
 
-            # return an empty cache if the file exists and is empty...
-            return [] if ( time() - $mtime < 60 * 30 );
+        # without its end marker the search is still running, until the file
+        # outlives grep_search: the child's alarm has stopped it by then
+        my $age     = time() - ( ( stat($cache_file) )[9] // 0 );
+        my $max_age = $self->config->{timeout}->{grep_search} // 600;
+        return \@from_cache
+            if ( @from_cache && $from_cache[-1] eq END_OF_FILE_MARKER() )
+            || $age <= $max_age;
 
-            # give it a second try after some time...
-        }
-        else {
-            # return the content of our current cache from previous run
-            # latin-1 keeps the bytes git wrote; read_lines dies on error
-            return [ File::Slurper::read_lines( $cache_file, 'latin-1' ) ];
-        }
+        # an interrupted search: run it again, the child truncates the file
     }
 
     local $| = 1;

@@ -5,6 +5,8 @@ use Test2::Bundle::Extended;
 use Test2::Tools::Explain;
 use Test2::Plugin::NoWarnings;
 
+use FindBin;
+
 use GrepCpan::Grep;
 
 my $config = {
@@ -54,8 +56,8 @@ is $grep->_parse_query_filetype('.pm, <script>, .pl'), ['.pm', '.pl'],
     'invalid chars filtered out';
 
 # glob ? character (single-character wildcard)
-is $grep->_parse_query_filetype('*.ya?ml'), ['*.ya?ml'], 'glob ? preserved';
-is $grep->_parse_query_filetype('*.ya?ml, *.conf'), ['*.ya?ml', '*.conf'],
+is $grep->_parse_query_filetype('*.p?'), ['*.p?'], 'glob ? preserved';
+is $grep->_parse_query_filetype('*.p?, *.conf'), [ '*.p?', '*.conf' ],
     'glob ? with other extensions';
 
 # --- _parse_and_check_query_filetype ---
@@ -111,15 +113,21 @@ is $grep->_parse_ignore_files(''), undef, 'empty returns undef';
 
 # glob ? character in ignore patterns
 {
-    my $result = $grep->_parse_ignore_files('*.ya?ml');
-    is $result, [':!*.ya?ml'], 'ignore glob ? preserved (matches yaml/yml)';
+    my $result = $grep->_parse_ignore_files('*.p?, /t/*');
+    is $result, [ ':!*.p?', ':!/*/t/*' ], 'ignore glob ? preserved';
 }
 
+# every entry of the browser's default exclude list reaches git
 {
-    # the default exclude list from grepcpan.js includes *.ya?ml
-    my $result = $grep->_parse_ignore_files('*.PL, /t/*, *.ya?ml, *.conf');
-    is scalar @$result, 4, 'default-like ignore list with glob ? accepted';
-    is $result->[2], ':!*.ya?ml', 'ya?ml pattern not silently dropped';
+    my $js = "$FindBin::Bin/../public/javascripts/grepcpan.js";
+    open my $fh, '<', $js or die "$js: $!";
+    my ($list) = map { m{defaultIgnoreList:\s*"([^"]+)"} ? $1 : () } <$fh>;
+    ok $list, 'found defaultIgnoreList in grepcpan.js';
+    my @entries = split /\s*,\s*/, $list;
+    my $result  = $grep->_parse_ignore_files($list);
+    is scalar @$result, scalar @entries, 'no default exclude rule is dropped';
+    is [ grep {m{\?}} @entries ], [],
+        'no entry uses a regex ? (git reads ? as one character)';
 }
 
 # directory traversal blocked

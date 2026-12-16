@@ -16,15 +16,6 @@ our $VERSION = '1.01';
 
 my $Config = config()->{'grepcpan'};
 
-# Security headers on all responses
-hook after => sub {
-    response_header 'X-Frame-Options'           => 'SAMEORIGIN';
-    response_header 'X-Content-Type-Options'     => 'nosniff';
-    response_header 'Referrer-Policy'            => 'strict-origin-when-cross-origin';
-    response_header 'Permissions-Policy'         => 'geolocation=(), microphone=(), camera=()';
-    response_header 'X-Permitted-Cross-Domain-Policies' => 'none';
-};
-
 # patch the LD_LIBRARY_PATH to load libpcre
 if ( $Config->{'ENV'} && $Config->{'ENV'}{'LD_LIBRARY_PATH'} ) {
     $ENV{'LD_LIBRARY_PATH'} = $Config->{'ENV'}{'LD_LIBRARY_PATH'};
@@ -46,8 +37,19 @@ my $CSP = join '; ',
     q{form-action 'self'},
     q{frame-ancestors 'self'};
 
+# Security headers on every response; X-Frame-Options covers browsers without frame-ancestors.
+my %SECURITY_HEADERS = (
+    'Content-Security-Policy' => $CSP,
+    'X-Frame-Options'         => 'SAMEORIGIN',
+    'X-Content-Type-Options'  => 'nosniff',
+    'Referrer-Policy'         => 'strict-origin-when-cross-origin',
+    'Permissions-Policy'      => 'geolocation=(), microphone=(), camera=()',
+    'X-Permitted-Cross-Domain-Policies' => 'none',
+);
+
 hook after => sub ($response) {
-    $response->header( 'Content-Security-Policy' => $CSP );
+    $response->header( $_ => $SECURITY_HEADERS{$_} )
+        for keys %SECURITY_HEADERS;
 };
 
 my $COOKIE_LAST_SEARCH = $Config->{'cookie'}->{'history_name'}

@@ -7,3 +7,7 @@ blib
 local
 pm_to_blib
 var/
+
+# impeccable: per-developer config and the downloaded engine
+.impeccable/config.local.json
+.claude/skills/impeccable/scripts/bin/

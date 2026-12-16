@@ -785,7 +785,8 @@ sub _get_match_cache(
         push @git_cmd, $rules->@*;
     }
 
-    # fallback to a shorter search ( and a different cache )
+    # a cache file read, not a scan: requests that differ only in spelling
+    # (Foo::Bar and Foo-Bar) build the same command and share this entry
     my $cache_file = $self->_get_cache_file( [@git_cmd] );
     if ( my $load = $self->_load_cache($cache_file) ) {
         return $load if $load;

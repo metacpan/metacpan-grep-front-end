@@ -63,7 +63,6 @@ design-system/            # tokens, components, theme toggle, gallery
 DESIGN.md                 # design system source of truth (tokens + rules)
 PRODUCT.md                # who uses the site and why (read by the impeccable skill)
 tools/                    # pre-commit.pl, check-design-system.pl, check-raw-colours.pl, check-tidy.sh
-deploy/, launcher/        # Travis-era scripts, not used by the current pipeline
 ```
 
 ### Core search flow

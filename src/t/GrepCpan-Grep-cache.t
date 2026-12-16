@@ -171,4 +171,56 @@ $grep->{cache} = $cache_dir;
     ok -d $current_dir, 'current cache dir preserved';
 }
 
+# --- _load_cache resilience: corrupt Sereal file ---
+
+{
+    # Ensure directory exists (cache_cleanup may have removed it)
+    File::Path::make_path($cache_dir) unless -d $cache_dir;
+    my $corrupt_file = "$cache_dir/corrupt.cache";
+    open my $fh, '>', $corrupt_file or die "Cannot create corrupt file: $!";
+    print {$fh} "not valid sereal data\x00\xff\xfe";
+    close $fh;
+    ok -e $corrupt_file, 'corrupt cache file exists before load';
+
+    my $result;
+    my @warnings;
+    {
+        local $SIG{__WARN__} = sub { push @warnings, @_ };
+        $result = $grep->_load_cache($corrupt_file);
+    }
+
+    ok !$result, 'corrupt cache returns falsy';
+    ok !-e $corrupt_file, 'corrupt cache file deleted after failed load';
+    ok scalar @warnings, 'warning emitted for corrupt cache';
+    like $warnings[0], qr/Corrupt cache file/, 'warning mentions corruption';
+}
+
+# --- _save_cache atomicity: a crash mid-write keeps the previous cache ---
+
+{
+    my $cache_file = "$cache_dir/atomic.cache";
+    $grep->_save_cache( $cache_file, { search => 'before' } );
+
+    {
+        no warnings 'redefine';
+        local *Sereal::write_sereal = sub {
+            my ($file) = @_;
+            open my $fh, '>', $file or die "Cannot write $file: $!";
+            print {$fh} "partial";
+            close $fh;
+            die "crash during write\n";
+        };
+        ok !eval { $grep->_save_cache( $cache_file, { search => 'after' } ); 1 },
+            'interrupted write dies';
+    }
+
+    is $grep->_load_cache($cache_file)->{search}, 'before',
+        'interrupted write leaves the previous cache intact';
+
+    $grep->_save_cache( $cache_file, { search => 'after' } );
+    ok !-e "$cache_file.tmp.$$", 'no temporary file left by a complete write';
+    is $grep->_load_cache($cache_file)->{search}, 'after',
+        'complete write replaces the cache';
+}
+
 done_testing;

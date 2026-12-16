@@ -81,26 +81,22 @@ get '/search' => sub {
         qft => param('qft'),    # filetype
         qd  => param('qd'),     # distro
         qls => param('qls'),    # only list files
-        qifl => param('qifl'),  # ignore files
+        qifl => _with_default_excludes( param('qifl') ),  # ignore files
     );
 
     my $qci          = param('qci');       # case insensitive
     my $page         = param('p') || 1;
     my $file         = param('f');
 
-    # no-JS users can't have JS populate qifl, so honor the checkbox server-side
-    my $use_default_ignore = param('default-excludes') ? 1 : 0;
-
     my $query        = $grep->do_search(
-        search             => $i{'q'},
-        page               => $page - 1,
-        search_distro      => $i{'qd'},  # filter on a distribution
-        search_file        => $file,
-        filetype           => $i{'qft'},
-        caseinsensitive    => $qci,
-        list_files         => $i{'qls'},      # not used for now, only impact the view
-        ignore_files       => $i{'qifl'},
-        use_default_ignore => $use_default_ignore,
+        search          => $i{'q'},
+        page            => $page - 1,
+        search_distro   => $i{'qd'},  # filter on a distribution
+        search_file     => $file,
+        filetype        => $i{'qft'},
+        caseinsensitive => $qci,
+        list_files      => $i{'qls'},      # not used for now, only impact the view
+        ignore_files    => $i{'qifl'},
     );
 
     my $nopagination = defined $file && length $file ? 1 : 0;
@@ -157,21 +153,15 @@ get '/api/search' => sub {
     my $qci          = param('qci');      # case insensitive
     my $page         = param('p') || 1;
     my $file         = param('f');
-    my $ignore_files = param('qifl');
-
-    # API callers get the common exclude rules by default: apply the server
-    # default when qifl is omitted, or when they explicitly opt in.
-    my $use_default_ignore
-        = ( !defined $ignore_files || param('default-excludes') ) ? 1 : 0;
+    my $ignore_files = _with_default_excludes( param('qifl') );
 
     my $query = $grep->do_search(
-        search             => $q,
-        page               => $page - 1,
-        search_distro      => $qdistro,        # filter on a distribution
-        filetype           => $filetype,
-        caseinsensitive    => $qci,
-        ignore_files       => $ignore_files,
-        use_default_ignore => $use_default_ignore,
+        search          => $q,
+        page            => $page - 1,
+        search_distro   => $qdistro,        # filter on a distribution
+        filetype        => $filetype,
+        caseinsensitive => $qci,
+        ignore_files    => $ignore_files,
     );
 
     content_type 'application/json';
@@ -181,6 +171,15 @@ get '/api/search' => sub {
 ###
 ### dummies helpers
 ###
+
+# default-excludes=1 fills an empty qifl with the common exclude rules of
+# config.yml: the checkbox works without JS, and an API call opts in alike.
+sub _with_default_excludes ($qifl) {
+    return $qifl if defined $qifl && length $qifl;
+    return param('default-excludes')
+        ? $Config->{'default_ignore_files'}
+        : $qifl;
+}
 
 sub _update_history_cookie ($params)
 {    # and return the human version list in all cases...

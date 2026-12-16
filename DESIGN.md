@@ -69,18 +69,25 @@ colors-dark:
   syn-variable: "#d2a8ff"
 typography:
   body:
-    fontFamily: "system-ui stack (--font-sans)"
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
     fontSize: "14px"
     lineHeight: 1.5
   code:
-    fontFamily: "ui-monospace stack (--font-mono)"
+    fontFamily: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace'
     fontSize: "13px"
     lineHeight: 1.45
   title:
     fontSize: "28px"
     fontWeight: 700
     lineHeight: 1.25
-spacing: [4px, 8px, 12px, 16px, 24px, 32px, 48px]
+spacing:
+  s-1: "4px"
+  s-2: "8px"
+  s-3: "12px"
+  s-4: "16px"
+  s-6: "24px"
+  s-8: "32px"
+  s-12: "48px"
 rounded:
   sm: "4px"
   md: "6px"
@@ -89,12 +96,12 @@ rounded:
 
 # Design System: grep::metacpan
 
-> The tokens above are mirrored 1:1 by `tokens.css` in this folder, the runtime source of
-> truth for both themes; `tools/check-design-system.pl` fails when the two disagree or a
-> text colour falls below 4.5:1. Every colour,
-> type size and space of the site has one name here. A UI change starts in this folder.
+> The tokens above are mirrored 1:1 by [`design-system/tokens.css`](design-system/tokens.css),
+> the runtime source of truth for both themes; `tools/check-design-system.pl` fails when the two
+> disagree or a text colour falls below 4.5:1. Every colour, type size and space of the site has
+> one name here. A UI change starts in this file and in [`design-system/`](design-system/).
 
-## 1. Overview
+## Overview
 
 grep::metacpan searches the source of every CPAN distribution. People come with a regular
 expression, read many result lines fast, and open a file to read the match in context. The
@@ -111,7 +118,7 @@ project's own: the grep match highlight is its signature colour.
 - Flat and border-based; a shadow only for something that floats (a menu, a popover).
 - Every text colour passes WCAG AA (4.5:1) on every surface it is used on, in both themes.
 
-## 2. Colors
+## Colors
 
 ### Surfaces and text
 | Token | Use |
@@ -141,40 +148,54 @@ and `--bar-accent` for the active item's underline.
 - `--code-bg`, `--code-text`, `--code-gutter`: the file view and result snippets.
 - `--syn-*`: the syntax colours for Prism tokens, tuned for each theme.
 
-## 3. Typography
+## Typography
 
 - **Sans** (`--font-sans`): the system UI stack; no web font to load.
 - **Mono** (`--font-mono`): code, file paths, the query field.
 - Scale: `--fs-xs` 12, `--fs-sm` 13, `--fs-md` 14 (body), `--fs-lg` 16, `--fs-xl` 20,
   `--fs-2xl` 28 (the home title). Code is `--fs-sm`.
 - Weights: `--fw-regular`, `--fw-medium` for labels, `--fw-bold` for titles and the match count.
+- Headings balance their lines (`text-wrap: balance`); paragraphs and list items avoid a lone
+  last word (`text-wrap: pretty`). Line numbers and counts use tabular numerals.
+- Selected text uses `--info-bg` behind `--text` in both themes.
 
-## 4. Space, shape and elevation
+## Layout
 
 - Space steps: `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4` 16 · `--s-6` 24 · `--s-8` 32 ·
   `--s-12` 48. Use the scale; no in-between value.
+- `--bar-height` for the top bar, `--content-max` for the page width.
+- `--measure` (55ch) caps the width of running text (headings, paragraphs, lists) on text
+  pages; code blocks and tables keep the full page width.
+
+## Elevation & Depth
+
+- `--shadow-1` for a card that needs a lift, `--shadow-2` for a menu. Most things have only a
+  border.
+
+## Shapes
+
 - Radius: `--r-sm` for inputs and code, `--r-md` for cards, `--r-pill` for badges.
-- Elevation: `--shadow-1` for a card that needs a lift, `--shadow-2` for a menu. Most things
-  have only a border.
-- Layout: `--bar-height` for the top bar, `--content-max` for the reading width.
 
-## 5. Components
+## Components
 
-Each component is drawn once in `components.css` and shown in `gallery.html`, in both themes:
+Each component is drawn once in [`design-system/components.css`](design-system/components.css) and shown in
+[`design-system/gallery.html`](design-system/gallery.html), in both themes:
 
 - **Top bar** (`gc-topbar`): logo, site links, the theme toggle (`gc-theme-toggle`). The current
   page link carries `aria-current="page"`.
 - **Search box** (`gc-search`, `gc-input`, `gc-button`, `gc-check`): the query field, the file,
   distribution and ignore filters, the options. The filters stack below 720 px.
-- **Results** (`gc-summary`, `gc-result`, `gc-badge`): one block per distribution, its files, and
-  the matched lines.
+- **Results** (`gc-summary`, `gc-result`, `gc-badge`): one section per distribution, its files,
+  and the matched lines. A section is separated by a top border, not boxed: the code block is
+  the only framed element in a result.
 - **File view** (`gc-file__path`, `gc-code`): a `div.gc-code` holds one
   `code.gc-code__line.language-perl` per line, its number in `data-n`; a matched line adds
   `is-match`. Prism colours each line on its own (`.token` classes); `mark.gc-match` marks a
   matched word where the server knows it.
 - **Pager** (`gc-pager`): previous, numbered pages, next. The current page carries
   `aria-current="page"`, a dead arrow `aria-disabled="true"`.
-- **Notice** (`gc-notice`, `--danger`, `--success`): info, error and success messages.
+- **Notice** (`gc-notice`, `--danger`, `--success`): info, error and success messages; a full
+  border in the state colour and a tinted background.
 - **Footer** (`gc-footer`): links and credits.
 - **Logo** (`gc-logo`): the inline SVG of `src/views/main/_logo.tt`; the letters take the text
   colour and the dots `--accent`, so it reads in both themes.
@@ -187,7 +208,7 @@ Each component is drawn once in `components.css` and shown in `gallery.html`, in
 `components.css` uses tokens only: no raw colour and no raw size (a media query is the one
 exception). `tools/check-design-system.pl` checks it.
 
-## 6. Themes
+## Themes
 
 - Light values sit on `:root`.
 - Dark values apply with `@media (prefers-color-scheme: dark)` unless `<html data-theme="light">`,
@@ -197,11 +218,15 @@ exception). `tools/check-design-system.pl` checks it.
 - `tokens.css` holds the dark values twice (the media query and the attribute). The test
   checks that the two copies are equal.
 
-## 7. Do's and Don'ts
+## Do's and Don'ts
 
-- **Do** use a token for every colour, size and space. A raw value outside this folder is a bug.
+- **Do** use a token for every colour, size and space. A raw value outside `design-system/` is a bug.
 - **Do** check a new colour pair for 4.5:1 in both themes before you add it.
 - **Do** keep the match highlight the only yellow on the page.
 - **Don't** add a web font, a gradient or a decorative image.
 - **Don't** use `--accent` for text or links.
 - **Don't** add a token for a single use; reuse the nearest one.
+- **Don't** put a card inside a card; a framed element inside a framed element is a bug.
+- **Don't** mark a box with a bar down one side; use a full border or a tint.
+- **Do** run the impeccable detector on a changed page (see `AGENTS.md`); it must report 0
+  findings.

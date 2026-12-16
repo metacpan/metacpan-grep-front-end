@@ -20,8 +20,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--link); text-decoration: none; }
+a { color: var(--link); text-decoration: none; text-underline-offset: var(--underline-offset); }
 a:hover { color: var(--link-hover); text-decoration: underline; }
+
+::selection { background: var(--info-bg); color: var(--text); }
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 :focus-visible {
   outline: calc(var(--border-width) * 2) solid var(--ring);
@@ -168,15 +173,13 @@ code, pre, kbd { font-family: var(--font-mono); }
 }
 
 /* ---------- results ---------- */
-.gc-summary { color: var(--muted); margin: var(--s-4) 0; }
+.gc-summary { color: var(--muted); margin: var(--s-4) 0; font-variant-numeric: tabular-nums; }
 .gc-summary b { color: var(--text); }
 
 .gc-result {
-  margin: var(--s-4) 0;
-  padding: var(--s-4);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  margin: 0;
+  padding: var(--s-6) 0;
+  border-top: var(--border-width) solid var(--border);
 }
 
 .gc-result__head {
@@ -238,6 +241,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 .gc-code__line {
   display: block;
   padding-right: var(--s-4);
+  padding-left: var(--s-2);
   white-space: pre;
 }
 
@@ -249,6 +253,7 @@ code, pre, kbd { font-family: var(--font-mono); }
   padding-right: var(--s-3);
   border-right: var(--border-width) solid var(--border);
   color: var(--code-gutter);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
 }
@@ -309,13 +314,13 @@ code, pre, kbd { font-family: var(--font-mono); }
 .gc-notice {
   margin: var(--s-4) 0;
   padding: var(--s-3) var(--s-4);
-  border-left: calc(var(--border-width) * 4) solid var(--link);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--r-sm);
   background: var(--info-bg);
   color: var(--text);
 }
-.gc-notice--danger { border-left-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
-.gc-notice--success { border-left-color: var(--success); background: var(--success-bg); color: var(--success); }
+.gc-notice--danger { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+.gc-notice--success { border-color: var(--success); background: var(--success-bg); color: var(--success); }
 
 /* ---------- footer ---------- */
 .gc-footer {
@@ -361,9 +366,10 @@ code, pre, kbd { font-family: var(--font-mono); }
 .gc-recent a { font-family: var(--font-mono); }
 
 /* ---------- text pages ---------- */
-.gc-prose { max-width: calc(var(--content-max) * .7); margin: var(--s-8) 0; }
+.gc-prose { margin: var(--s-8) 0; }
+.gc-prose :is(h1, h2, h3, p, ul, ol) { max-width: var(--measure); }
 .gc-prose h1 { font-size: var(--fs-2xl); line-height: var(--lh-tight); margin: 0 0 var(--s-6); }
-.gc-prose h2 { font-size: var(--fs-xl); line-height: var(--lh-tight); margin: var(--s-8) 0 var(--s-3); }
+.gc-prose h2 { font-size: var(--fs-xl); line-height: var(--lh-tight); margin: var(--s-12) 0 var(--s-3); }
 .gc-prose h3 { font-size: var(--fs-lg); margin: var(--s-6) 0 var(--s-2); }
 .gc-prose p, .gc-prose ul { margin: 0 0 var(--s-4); }
 .gc-prose li { margin-bottom: var(--s-1); }

@@ -434,18 +434,19 @@ sub _parse_git_grep_output ( $matches, $cache ) {
         if ( $line =~ m{^distros/} ) {
             $process_file->() if defined $current_file;
             $current_file = $line;
-            @diffblocks       = ();
-            $diff             = '';
+            @diffblocks   = ();
+            $diff         = '';
             undef $start_line;
             undef $line_number;
-            @matching_lines   = ();
+            @matching_lines = ();
             next;
         }
 
         if ( $line eq '--' ) {
+
             # block separator within the same file — save current block
             $add_block->();
-            $diff           = '';
+            $diff = '';
             undef $start_line;
             undef $line_number;
             @matching_lines = ();

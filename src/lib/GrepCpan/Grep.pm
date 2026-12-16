@@ -491,6 +491,17 @@ sub current_version($self) {
     return $self->{__version__};
 }
 
+# The distro filter is a glob: '::' reads as '-', a leading '^' anchors it,
+# '*' and '.*' match anything, and every other character is literal.
+sub _distro_filter_regex($distro) {
+    return undef unless defined $distro && length $distro;
+    $distro =~ s{::+}{-}g;
+    my $anchor = $distro =~ s{^\^}{} ? '^' : '';
+    my $re     = join '',
+        map { m{^\.?\*$} ? '.*' : quotemeta } split m{(\.?\*)}, $distro;
+    return qr{$anchor$re}i;
+}
+
 sub get_list_of_files_to_search( $self, $cache, $search, $page, $distro,
     $search_file, $filetype )
 {
@@ -515,6 +526,7 @@ sub get_list_of_files_to_search( $self, $cache, $search, $page, $distro,
         }
     }
     else {                     # pick one single file per distro
+        my $distro_re = _distro_filter_regex($distro);
         @flat_list = map {
             my $distro = $_;  # warning this is over riding the input variable
             my $prefix        = $cache->{distros}->{$distro}->{prefix};
@@ -539,8 +551,8 @@ sub get_list_of_files_to_search( $self, $cache, $search, $page, $distro,
             my $keep = 1;
 
             # check if there is a distro filter and apply it
-            if ( defined $distro && length $distro ) {
-                $keep = $key =~ qr{$distro}i ? 1 : 0;
+            if ($distro_re) {
+                $keep = $key =~ $distro_re ? 1 : 0;
             }
             $keep;
             }
@@ -707,6 +719,9 @@ sub _get_match_cache(
 
     # strip leading ^ anchor — the glob is already anchored by directory structure
     $search_distro =~ s{^\^}{} if defined $search_distro;
+
+    # '.*' is the regex spelling of the glob '*'
+    $search_distro =~ s{\.\*}{*}g if defined $search_distro;
 
     # the distro can either come from url or the query with some glob
     if (   defined $search_distro

@@ -895,8 +895,7 @@ sub run_git_cmd_limit ( $self, %opts ) {
     local $SIG{'ALRM'} = sub { die "Alarm signal triggered - $$" };
 
     if ($child_pid) {    # parent process
-        close($CW);      # close write-end in parent — avoids blocking readline
-                          # if child crashes without sending END_OF_FILE_MARKER
+        close($CW);      # the pipe reaches EOF as soon as the child exits
         my $c = 1;
         alarm( $self->config->{timeout}->{user_search} );
         eval {
@@ -921,8 +920,11 @@ sub run_git_cmd_limit ( $self, %opts ) {
     }
     else {
         # in kid process
-        close($from_kid);    # close read-end in child — avoids fd leak
+        close($from_kid);
         local $| = 1;
+
+        # once the parent stops reading, a write to the pipe fails with EPIPE
+        local $SIG{'PIPE'} = 'IGNORE';
         my $current_pid       = $$;
         my $can_write_to_pipe = 1;
         local $SIG{'USR1'} = sub {

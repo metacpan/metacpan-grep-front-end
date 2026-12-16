@@ -165,7 +165,5 @@ only. So a merge is a release: merge only what you would ship today.
 
 ## Known issues
 
-- `get_list_of_files_to_search` interpolates the distro filter into `qr{$distro}` without
-  `quotemeta` (open pull request #105).
 - 16 of the 21 Perl files under `src/` are not tidy yet; they get tidy one by one, when a change
   touches them.

@@ -16,6 +16,7 @@ sub _normalize_distro {
 
     $search_distro =~ s{::+}{-}g;
     $search_distro =~ s{^\^}{};
+    $search_distro =~ s{\.\*}{*}g;
 
     return undef unless length($search_distro);
 
@@ -30,8 +31,8 @@ sub _normalize_distro {
 my @valid = (
     [ 'Mojo'      => 'Mojo',     'simple distro name' ],
     [ 'Mojo*'     => 'Mojo*',    'distro with trailing glob' ],
-    [ 'Mojo.*'    => 'Mojo.*',   'distro with dot-star glob' ],
-    [ '^Mojo.*'   => 'Mojo.*',   'distro with leading caret stripped' ],
+    [ 'Mojo.*'    => 'Mojo*',    'dot-star read as the glob star' ],
+    [ '^Mojo.*'   => 'Mojo*',    'distro with leading caret stripped' ],
     [ '^App-*'    => 'App-*',    'caret + distro with dash and glob' ],
     [ 'App-Foo'   => 'App-Foo',  'distro with dash' ],
     [ 'Try-Tiny'  => 'Try-Tiny', 'typical distro name' ],
@@ -60,61 +61,42 @@ for my $t (@invalid) {
     is _normalize_distro($input), undef, "invalid: $desc";
 }
 
-# Test that get_list_of_files_to_search uses quotemeta on the distro filter.
-# This exercises the Perl-side regex filter at line ~539, which is separate
-# from the git pathspec validation above.
+# get_list_of_files_to_search reads the distro filter as a glob, never as
+# a raw regex: '::', a leading '^', '*' and '.*' keep their meaning and
+# every other character is literal.
 
 use GrepCpan::Grep;
 
 {
-    my $grep = GrepCpan::Grep->new(
-        distros_per_page => 20,
-    );
+    my $grep = GrepCpan::Grep->new( distros_per_page => 20 );
 
-    # Build a fake cache with known distro keys
     my $cache = {
         distros => {
-            'App-Foo'   => { prefix => 'distros/A/App-Foo',   files => ['lib/App/Foo.pm'] },
-            'App-Bar'   => { prefix => 'distros/A/App-Bar',   files => ['lib/App/Bar.pm'] },
-            'Try-Tiny'  => { prefix => 'distros/T/Try-Tiny',  files => ['lib/Try/Tiny.pm'] },
-            'Foo.Bar'   => { prefix => 'distros/F/Foo.Bar',   files => ['lib/Foo/Bar.pm'] },
+            map { $_ => { prefix => "distros/x/$_", files => ['lib/X.pm'] } }
+                qw{App-Foo App-Bar Try-Tiny Foo.Bar FooxBar My-App-Foo}
         },
     };
 
-    # Normal substring match
-    my $result = $grep->get_list_of_files_to_search(
-        $cache, 'test', 0, 'App', undef, undef
-    );
-    is scalar @$result, 2, 'distro filter "App" matches 2 distros';
+    my $distros_for = sub {
+        my ($filter) = @_;
+        my $files = $grep->get_list_of_files_to_search( $cache, 'test', 0,
+            $filter, undef, undef );
+        return [ sort map { m{^distros/x/([^/]+)/} ? $1 : $_ } @$files ];
+    };
 
-    # Regex metacharacters should be treated as literals, not regex
-    # Without quotemeta, ".*" would match everything
-    $result = $grep->get_list_of_files_to_search(
-        $cache, 'test', 0, '.*', undef, undef
-    );
-    is scalar @$result, 0,
-        'distro filter ".*" is literal (quotemeta), matches nothing';
+    is $distros_for->('App'), [qw{App-Bar App-Foo My-App-Foo}],
+        'plain text is a substring match';
+    is $distros_for->('^App-.*'), [qw{App-Bar App-Foo}],
+        'leading caret anchors, .* matches anything';
+    is $distros_for->('^App-*'), [qw{App-Bar App-Foo}], '* matches anything';
+    is $distros_for->('try::tiny'), ['Try-Tiny'],
+        ':: reads as a dash, case is ignored';
+    is $distros_for->('Foo.Bar'),       ['Foo.Bar'], 'a dot is literal';
+    is $distros_for->('App-(Foo|Bar)'), [],          'alternation is literal';
 
-    # Dot should be literal, not regex "any char"
-    $result = $grep->get_list_of_files_to_search(
-        $cache, 'test', 0, 'Foo.Bar', undef, undef
-    );
-    is scalar @$result, 1,
-        'distro filter "Foo.Bar" matches literal dot only';
-
-    # Parentheses should not be treated as regex groups
-    $result = $grep->get_list_of_files_to_search(
-        $cache, 'test', 0, 'App(Foo|Bar)', undef, undef
-    );
-    is scalar @$result, 0,
-        'distro filter with regex alternation is literal, matches nothing';
-
-    # Verify no Perl error from unbalanced regex chars
-    for my $dangerous ( '(', '[', '{', '\\', '+', '?', '|', '$', '^' ) {
-        my $r = $grep->get_list_of_files_to_search(
-            $cache, 'test', 0, $dangerous, undef, undef
-        );
-        ok defined $r, "distro filter '$dangerous' does not crash";
+    for my $meta ( '(', '[', '{', '\\', '+', '?', '|', '$', '(a+)+$' ) {
+        ok lives { $distros_for->($meta) },
+            "distro filter '$meta' does not die";
     }
 }
 

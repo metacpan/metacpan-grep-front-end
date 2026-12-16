@@ -43,16 +43,6 @@ var MetaCPANGrep = {
     if (ignoreInput) ignoreInput.placeholder = this.defaultIgnoreList;
   },
 
-  setupIgnoreList: function() {
-    var ignoreInput = document.getElementById('ignore-files-input');
-    if (!ignoreInput) return;
-    if (this.isDefaultIgnoreList(ignoreInput.value)) {
-      ignoreInput.value = "";
-    } else {
-      ignoreInput.value = this.defaultIgnoreList;
-    }
-  },
-
   updateIgnoreListCheckbox: function() {
     var ignoreInput = document.getElementById('ignore-files-input');
     var checkbox = document.getElementById('ci-default-excludes');
@@ -80,11 +70,9 @@ var MetaCPANGrep = {
 
   inputSelectors: [
     'ignore-files-input',
-    'only-files-input',
     'search-input',
     'qft',
     'qd',
-    'qifl',
   ],
 
   globalSetup: function() {
@@ -130,10 +118,6 @@ document.addEventListener('DOMContentLoaded', function() {
   if (perlFilter) {
     perlFilter.addEventListener('click', function() { MetaCPANGrep.setupPerlFilter(); });
   }
-  var defaultExcludes = document.getElementById('ci-default-excludes');
-  if (defaultExcludes) {
-    defaultExcludes.addEventListener('click', function() { MetaCPANGrep.setupIgnoreList(); });
-  }
 
   MetaCPANGrep.globalSetup();
   MetaCPANGrep.updateIgnoreListCheckbox();
@@ -152,12 +136,5 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!input) return;
       input.value = this.checked ? MetaCPANGrep.defaultIgnoreList : '';
     });
-  }
-
-  /* Persist search size preference */
-  var searchSize = document.getElementById('search-size');
-  if (searchSize) {
-    var savedSize = localStorage.getItem('search_size');
-    if (savedSize) searchSize.value = savedSize;
   }
 });

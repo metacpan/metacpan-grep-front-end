@@ -1,6 +1,5 @@
 <form action="/search" id="search-form" class="gc-search" role="search">
 <% IF home %>
-  <input type="hidden" name="size" id="search-size" value="20">
   <input type="hidden" name="_bb" id="cache-buster" value="<% cache_buster | html %>">
 <% END %>
   <label class="gc-visually-hidden" for="search-input">Perl regular expression</label>

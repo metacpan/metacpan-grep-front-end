@@ -264,28 +264,24 @@ sub do_search ( $self, %opts ) {
 
     my $t0 = [Time::HiRes::gettimeofday];
 
+    # an empty pattern would make git grep list every file of CPAN
+    return $self->_no_search_result($t0)
+        unless defined $search && $search =~ m{\S};
+
     $search = _sanitize_search($search);
 
     # Validate regex before running git grep — invalid PCRE would silently
     # return empty results, confusing users.
     if ( my $regex_error = _validate_pcre_pattern($search) ) {
-        my $elapsed = sprintf( "%.3f",
-            Time::HiRes::tv_interval( $t0, [Time::HiRes::gettimeofday] ) );
-        return {
-            is_incomplete      => 0,
-            search_in_progress => 0,
-            match              => { files => 0, distros => 0 },
-            adjusted_request   => {
+        return $self->_no_search_result(
+            $t0,
+            {
                 q => {
                     error => "Invalid regular expression: $regex_error",
                     value => $search,
                 },
-            },
-            results           => [],
-            time_elapsed      => $elapsed,
-            is_a_known_distro => 0,
-            version           => $self->current_version(),
-        };
+            }
+        );
     }
 
     # pick the flavor from characters: most UTF-8 bytes are not \p{L}
@@ -311,6 +307,21 @@ sub do_search ( $self, %opts ) {
         time_elapsed       => $elapsed,
         is_a_known_distro  => $is_a_known_distro,
         version            => $self->current_version(),
+    };
+}
+
+# the do_search answer for a search that never runs git
+sub _no_search_result ( $self, $t0, $adjusted_request = {} ) {
+    return {
+        is_incomplete      => 0,
+        search_in_progress => 0,
+        match              => { files => 0, distros => 0 },
+        adjusted_request   => $adjusted_request,
+        results            => [],
+        time_elapsed       => sprintf( "%.3f",
+            Time::HiRes::tv_interval( $t0, [Time::HiRes::gettimeofday] ) ),
+        is_a_known_distro => 0,
+        version           => $self->current_version(),
     };
 }
 

@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T02:04:55Z",
+  "title": "Design System: grep::metacpan",
+  "extensions": {
+    "colorMeta": {
+      "link": {
+        "role": "primary",
+        "displayName": "Index Blue",
+        "canonical": "#1d5fbf",
+        "tonalRamp": [
+          "#152337",
+          "#113973",
+          "#1951a4",
+          "#206ad5",
+          "#4988e3",
+          "#7aa8eb",
+          "#afcbf3",
+          "#edf1f8"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "CPAN Red",
+        "canonical": "#c8102e",
+        "tonalRamp": [
+          "#3a1319",
+          "#7b0a1c",
+          "#af0e28",
+          "#e31234",
+          "#f03d5a",
+          "#f47187",
+          "#f8aab7",
+          "#f9ecee"
+        ]
+      },
+      "match-bg": {
+        "role": "tertiary",
+        "displayName": "Highlighter Yellow",
+        "canonical": "#ffe58a",
+        "tonalRamp": [
+          "#3d330f",
+          "#856700",
+          "#bd9300",
+          "#f5be00",
+          "#ffd12e",
+          "#ffdd66",
+          "#ffeba3",
+          "#faf6eb"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Desk Grey",
+        "canonical": "#f6f7f9",
+        "tonalRamp": [
+          "#242629",
+          "#3b414a",
+          "#545c69",
+          "#6d7888",
+          "#8b94a2",
+          "#aab1bb",
+          "#ccd0d6",
+          "#f1f2f3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "All UI and running text, system sans."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code lines, file paths and the query field, system mono."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page titles on text pages."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 1px 2px rgba(15, 20, 25, .06)",
+        "purpose": "A card that needs a lift; rare."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 6px 20px rgba(15, 20, 25, .12)",
+        "purpose": "Something that floats: a menu, a popover."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-fast",
+        "value": "120ms",
+        "purpose": "Hover and state changes."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .6, .2, 1)",
+        "purpose": "The one easing curve."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Search Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action: run the search.",
+      "html": "<button class=\"ds-button\" type=\"submit\">Search</button>",
+      "css": ".ds-button{padding:var(--s-2) var(--s-6);border:0;border-radius:var(--r-md);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:var(--fw-medium);cursor:pointer}.ds-button:hover{filter:brightness(.95)}.ds-button:focus-visible{outline:2px solid var(--ring);outline-offset:1px}.ds-button:active{filter:brightness(.9)}"
+    },
+    {
+      "name": "Query Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A search field or filter.",
+      "html": "<input class=\"ds-input\" placeholder=\"search with a Perl compatible regex\">",
+      "css": ".ds-input{width:100%;padding:var(--s-2) var(--s-3);border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit}.ds-input::placeholder{color:var(--muted)}.ds-input:hover{border-color:var(--muted)}.ds-input:focus-visible{outline:2px solid var(--ring);outline-offset:0;border-color:var(--ring)}"
+    },
+    {
+      "name": "Top Bar Navigation",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Site links; the current page is bright and medium weight, no mark.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Search</a><a href=\"#\">About</a><a href=\"#\">FAQ</a><button class=\"ds-nav__toggle\" type=\"button\">Dark theme</button></nav>",
+      "css": ".ds-nav{display:flex;gap:var(--s-1);align-items:center;padding:0 var(--s-4);min-height:var(--bar-height);background:var(--bar-bg)}.ds-nav a,.ds-nav__toggle{padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-sm);background:none;color:var(--bar-muted);font:inherit;text-decoration:none;cursor:pointer}.ds-nav a:hover,.ds-nav__toggle:hover{color:var(--bar-text)}.ds-nav a[aria-current=page]{color:var(--bar-text);font-weight:var(--fw-medium)}.ds-nav a:focus-visible,.ds-nav__toggle:focus-visible{outline:2px solid var(--ring)}.ds-nav__toggle{margin-left:auto}"
+    },
+    {
+      "name": "Match Count Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "How many files of a distribution match.",
+      "html": "<span class=\"ds-badge\">4 matches</span>",
+      "css": ".ds-badge{padding:0 var(--s-2);border-radius:var(--r-pill);background:var(--match-bg);color:var(--match-text);font-size:var(--fs-xs);font-weight:var(--fw-bold);line-height:var(--lh)}"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Info, error or success message; full border, tinted background.",
+      "html": "<p class=\"ds-notice\">The search uses a copy of CPAN from <b>December 13 2026</b>.</p>",
+      "css": ".ds-notice{margin:0;padding:var(--s-3) var(--s-4);border:1px solid var(--border);border-radius:var(--r-sm);background:var(--info-bg);color:var(--text)}"
+    },
+    {
+      "name": "Code Lines",
+      "kind": "custom",
+      "refersTo": "code",
+      "description": "Signature component: numbered code lines, a matched line tinted, the match marked yellow.",
+      "html": "<div class=\"ds-code\"><code class=\"ds-line\" data-n=\"1\">package Foo;</code><code class=\"ds-line ds-line--match\" data-n=\"2\">use <mark class=\"ds-mark\">Moose</mark>;</code></div>",
+      "css": ".ds-code{padding:var(--s-2) 0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--code-bg);color:var(--code-text);font-family:var(--font-mono);font-size:var(--fs-sm);line-height:var(--lh-code)}.ds-line{display:block;padding:0 var(--s-4) 0 var(--s-2);white-space:pre}.ds-line::before{content:attr(data-n);display:inline-block;min-width:var(--s-12);margin-right:var(--s-4);padding-right:var(--s-3);border-right:1px solid var(--border);color:var(--code-gutter);text-align:right;font-variant-numeric:tabular-nums}.ds-line--match{background:var(--match-line-bg)}.ds-mark{background:var(--match-bg);color:var(--match-text);border-radius:var(--r-sm)}"
+    },
+    {
+      "name": "Result Section",
+      "kind": "card",
+      "refersTo": "result",
+      "description": "One distribution: a top border, not a box.",
+      "html": "<article class=\"ds-result\"><h3 class=\"ds-result__name\"><a href=\"#\">MojoMojo</a></h3><p class=\"ds-result__file\">lib/MojoMojo/Schema.pm</p></article>",
+      "css": ".ds-result{padding:var(--s-6) 0;border-top:1px solid var(--border)}.ds-result__name{margin:0;font-size:var(--fs-xl);font-weight:var(--fw-bold)}.ds-result__name a{color:var(--link);text-decoration:none}.ds-result__name a:hover{color:var(--link-hover);text-decoration:underline}.ds-result__file{margin:var(--s-2) 0 0;font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--muted)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Reference Desk",
+    "overview": "A quiet library desk: an exact index, calm type, nothing decorative. The results and the code\nare the content; the chrome is only the shelves around them. Every choice is checked against\none question: does it help a CPAN author read many matches fast and trust them?\n\nThe mood is calm, dense and exact. Visual anti-references: SaaS landing pages, dashboards with\ncards everywhere, gradients, glow, glass, decorative images, and any mark that exists only to\nlook designed (a tab underline, a side bar on a box, a pill around a plain action).\n\ngrep::metacpan searches the source of every CPAN distribution. People come with a regular\nexpression, read many result lines fast, and open a file to read the match in context. The\ndesign serves that task: dense, calm and readable for a long session.\n\nThe style is inspired by metacpan.org, so the two sites feel related: a dark top bar, a white\n(or near-black) reading surface, blue links, and the CPAN red as a small accent. It is the\nproject's own: the grep match highlight is its signature colour.",
+    "keyCharacteristics": [
+      "Content first: results and code take the width; chrome stays small.",
+      "One hue per job: blue for links and focus, red for the brand accent, yellow for a match.",
+      "Light is the default. Dark follows the OS setting; the toggle forces either theme.",
+      "Flat and border-based; a shadow only for something that floats (a menu, a popover).",
+      "Every text colour passes WCAG AA (4.5:1) on every surface it is used on, in both themes."
+    ],
+    "rules": [
+      {
+        "name": "The One Marker Rule",
+        "body": "Yellow means \"grep matched here\" and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Shelf Rule",
+        "body": "Chrome (the top bar, the footer) states where you are with text weight and brightness only; no underline bar, no pill, no badge.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** use a token for every colour, size and space. A raw value outside `design-system/` is a bug.",
+      "**Do** check a new colour pair for 4.5:1 in both themes before you add it.",
+      "**Do** keep the match highlight the only yellow on the page.",
+      "**Do** run the impeccable detector on a changed page (see `AGENTS.md`); it must report 0 findings."
+    ],
+    "donts": [
+      "**Don't** add a web font, a gradient or a decorative image.",
+      "**Don't** use `--accent` for text or links.",
+      "**Don't** add a token for a single use; reuse the nearest one.",
+      "**Don't** put a card inside a card; a framed element inside a framed element is a bug.",
+      "**Don't** mark a box with a bar down one side; use a full border or a tint.",
+      "**Don't** mark the current page with an underline, a box or a colour; use `--bar-text` and `--fw-medium` (The Quiet Shelf Rule)."
+    ]
+  }
+}

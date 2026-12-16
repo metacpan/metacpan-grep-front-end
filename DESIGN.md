@@ -103,6 +103,16 @@ rounded:
 
 ## Overview
 
+**Creative North Star: "The Reference Desk"**
+
+A quiet library desk: an exact index, calm type, nothing decorative. The results and the code
+are the content; the chrome is only the shelves around them. Every choice is checked against
+one question: does it help a CPAN author read many matches fast and trust them?
+
+The mood is calm, dense and exact. Visual anti-references: SaaS landing pages, dashboards with
+cards everywhere, gradients, glow, glass, decorative images, and any mark that exists only to
+look designed (a tab underline, a side bar on a box, a pill around a plain action).
+
 grep::metacpan searches the source of every CPAN distribution. People come with a regular
 expression, read many result lines fast, and open a file to read the match in context. The
 design serves that task: dense, calm and readable for a long session.
@@ -132,9 +142,21 @@ project's own: the grep match highlight is its signature colour.
 | `--link`, `--link-hover` | links and the primary action |
 | `--ring` | the keyboard focus outline |
 
+### Named colours
+- **Index Blue** (`--link`, #1d5fbf light / #7cb0ff dark): links, focus, the secondary actions.
+- **CPAN Red** (`--accent`, #c8102e light / #ff5c70 dark): the brand mark and the one main
+  button (Search). Never text, never a link, never a state mark.
+- **Highlighter Yellow** (`--match-bg`, #ffe58a light / #6b5400 dark): only a grep match.
+
+### Named rules
+**The One Marker Rule.** Yellow means "grep matched here" and nothing else.
+**The Quiet Shelf Rule.** Chrome (the top bar, the footer) states where you are with text
+weight and brightness only; no underline bar, no pill, no badge.
+
 ### The top bar
-The bar is dark in both themes, like metacpan.org: `--bar-bg`, `--bar-text`, `--bar-muted`,
-and `--bar-accent` for the active item's underline.
+The bar is dark in both themes, like metacpan.org: `--bar-bg`, `--bar-text` for the brand and
+the current page, `--bar-muted` for the other links and the theme toggle, and `--bar-accent`
+for the red half of the brand name.
 
 ### Accent and status
 - `--accent` / `--on-accent`: the brand mark and a rare call to action. Never for body text.
@@ -182,7 +204,8 @@ Each component is drawn once in [`design-system/components.css`](design-system/c
 [`design-system/gallery.html`](design-system/gallery.html), in both themes:
 
 - **Top bar** (`gc-topbar`): logo, site links, the theme toggle (`gc-theme-toggle`). The current
-  page link carries `aria-current="page"`.
+  page link carries `aria-current="page"` and shows in `--bar-text` at `--fw-medium`; the other
+  links and the toggle are plain `--bar-muted` text that brightens on hover.
 - **Search box** (`gc-search`, `gc-input`, `gc-button`, `gc-check`): the query field, the file,
   distribution and ignore filters, the options. The filters stack below 720 px.
 - **Results** (`gc-summary`, `gc-result`, `gc-badge`): one section per distribution, its files,
@@ -196,7 +219,8 @@ Each component is drawn once in [`design-system/components.css`](design-system/c
   `aria-current="page"`, a dead arrow `aria-disabled="true"`.
 - **Notice** (`gc-notice`, `--danger`, `--success`): info, error and success messages; a full
   border in the state colour and a tinted background.
-- **Footer** (`gc-footer`): links and credits.
+- **Footer** (`gc-footer`): links and credits; centred on the home page, where the content is
+  centred, left-aligned elsewhere.
 - **Logo** (`gc-logo`): the inline SVG of `src/views/main/_logo.tt`; the letters take the text
   colour and the dots `--accent`, so it reads in both themes.
 - **Page body** (`gc-main`): the space between the top bar and the content.
@@ -228,5 +252,7 @@ exception). `tools/check-design-system.pl` checks it.
 - **Don't** add a token for a single use; reuse the nearest one.
 - **Don't** put a card inside a card; a framed element inside a framed element is a bug.
 - **Don't** mark a box with a bar down one side; use a full border or a tint.
+- **Don't** mark the current page with an underline, a box or a colour; use `--bar-text` and
+  `--fw-medium` (The Quiet Shelf Rule).
 - **Do** run the impeccable detector on a changed page (see `AGENTS.md`); it must report 0
   findings.

@@ -94,21 +94,20 @@ code, pre, kbd { font-family: var(--font-mono); }
 .gc-topbar__nav a:hover { color: var(--bar-text); text-decoration: none; }
 .gc-topbar__nav a[aria-current="page"] {
   color: var(--bar-text);
-  box-shadow: inset 0 calc(var(--border-width) * -2) 0 var(--bar-accent);
+  font-weight: var(--fw-medium);
 }
 
 .gc-theme-toggle {
   padding: var(--s-2) var(--s-3);
-  border: var(--border-width) solid var(--bar-muted);
-  border-radius: var(--r-pill);
+  border: 0;
+  border-radius: var(--r-sm);
   background: none;
-  color: var(--bar-text);
+  color: var(--bar-muted);
   font: inherit;
-  font-size: var(--fs-sm);
   cursor: pointer;
   white-space: nowrap;
 }
-.gc-theme-toggle:hover { border-color: var(--bar-text); }
+.gc-theme-toggle:hover { color: var(--bar-text); }
 
 /* ---------- form controls ---------- */
 .gc-input {
@@ -337,6 +336,10 @@ code, pre, kbd { font-family: var(--font-mono); }
   gap: var(--s-4);
   margin-bottom: var(--s-2);
 }
+
+/* the home page centres its content, so its footer follows */
+body:has([data-homepage]) .gc-footer { text-align: center; }
+body:has([data-homepage]) .gc-footer__links { justify-content: center; }
 
 /* ---------- logo ---------- */
 .gc-logo { display: inline-block; color: var(--text); line-height: 0; }

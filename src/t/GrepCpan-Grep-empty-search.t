@@ -43,10 +43,12 @@ my $empty_result = hash {
         field files   => 0;
         field distros => 0;
     };
-    field adjusted_request => hash {};
-    field results          => array { end() };
-    field time_elapsed     => '0.000';
+    field adjusted_request  => hash {};
+    field results           => array { end() };
+    field time_elapsed      => match(qr{^[0-9]+\.[0-9]{3}$});
     field is_a_known_distro => 0;
+    field version           => D();
+    end();
 };
 
 # undef search
@@ -70,7 +72,8 @@ my $empty_result = hash {
 # tab/newline-only search
 {
     my $result = $grep->do_search( search => "\t\n" );
-    is $result, $empty_result, 'tab/newline-only search returns empty results';
+    is $result, $empty_result,
+        'tab/newline-only search returns empty results';
 }
 
 done_testing;

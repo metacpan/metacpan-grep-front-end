@@ -97,6 +97,37 @@ subtest 'two files from different distros' => sub {
     is scalar @{ $output->[1]{matches} }, 1, 'one match for second distro';
 };
 
+subtest 'two files from the same distro' => sub {
+    my $cache = make_cache('Acme-Foo');
+    my @lines = (
+        'distros/A/Acme-Foo/lib/A.pm', '3:x',
+        '--', 'distros/A/Acme-Foo/lib/B.pm', '7:y',
+    );
+
+    my $output = GrepCpan::Grep::_parse_git_grep_output( \@lines, $cache );
+
+    is scalar @$output, 1, 'one distro in output';
+    is [ map { $_->{file} } @{ $output->[0]{matches} } ],
+        [ 'lib/A.pm', 'lib/B.pm' ], 'both files under the distro';
+    is [ map { scalar @{ $_->{blocks} } } @{ $output->[0]{matches} } ],
+        [ 1, 1 ], 'one block per file';
+};
+
+subtest 'later block starting with a context line' => sub {
+    my $cache = make_cache('Acme-Test');
+    my @lines = (
+        'distros/A/Acme-Test/lib/Test.pm', '5:first hit',
+        '--',                              '48-ctx',
+        '49-ctx',                          '50:second hit',
+    );
+
+    my $output = GrepCpan::Grep::_parse_git_grep_output( \@lines, $cache );
+
+    my $block = $output->[0]{matches}[0]{blocks}[1];
+    is $block->{start_at},   48,   'second block starts at its context';
+    is $block->{matchlines}, [50], 'second block keeps only its own match';
+};
+
 subtest 'three blocks in same file' => sub {
     my $cache = make_cache('Acme-Test');
     my @lines = (

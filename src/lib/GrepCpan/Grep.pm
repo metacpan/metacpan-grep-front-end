@@ -418,6 +418,8 @@ sub _parse_git_grep_output ( $matches, $cache ) {
 
         push @{ $result->{matches} },
             { file => $shortpath, blocks => [@diffblocks] };
+
+        # same distro hash from the cache: add it once
         return
             if scalar @output
             && $output[-1] eq $result;
@@ -460,6 +462,7 @@ sub _parse_git_grep_output ( $matches, $cache ) {
 
         # git prints bytes: decode before cutting so no character is split
         $line = Encode::decode( 'UTF-8', $line );
+        # cap long lines (minified js and the like)
         if ( length($line) > 250 ) {
             $line = substr( $line, 0, 250 ) . '...';
         }

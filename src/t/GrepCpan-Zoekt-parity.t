@@ -47,6 +47,8 @@ my %files = (
         qq{package Latin;\n# caf\xe9 use strict\nsub hello { 'HELLO' }\n1;\n},
     "distros/R/Ru-Name/lib/\xd1\x82.pm" => qq{# uniqname\n},
     "distros/L/Latin-One/caf\xe9.txt"   => qq{uniqname\n},
+    'distros/Q/Quote-Name/a"b.pm'       => qq{quotename\n},
+    'distros/T/Tiny/lib/x'              => 'ab',
     '.github/workflows/ci.yml'          => qq{# use strict\nhello: 1\n},
 );
 
@@ -199,12 +201,16 @@ is results( $with_zoekt, search => 'binaryword' ), [ 0, 0 ],
     'zoekt does not list a binary file';
 is results( $with_git, search => 'binaryword' )->[1], 1, 'git grep lists it';
 
-# git quotes a non-ASCII path: git grep lists the files
-$answered = 0;
-is results( $with_zoekt, search => 'uniqname' ),
-    results( $with_git, search => 'uniqname' ),
-    'a non-ASCII path: same results';
-is $answered, 0, '  git grep answered';
+# git quotes a non-ASCII path or one with '"'; zoekt indexes a skipped file
+# as 'NOT-INDEXED: contains binary content': git grep answers these
+foreach my $search ( 'uniqname', 'quotename', 'contains', 'binary content',
+    'few trigrams' )
+{
+    $answered = 0;
+    is results( $with_zoekt, search => $search ),
+        results( $with_git, search => $search ), "'$search': same results";
+    is $answered, 0, '  git grep answered';
+}
 
 # more files than files_git_run_bg: git shows a first page and goes on in the
 # background; zoekt answers at once with files_git_run_bg files, incomplete

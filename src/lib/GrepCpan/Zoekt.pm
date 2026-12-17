@@ -19,11 +19,19 @@ use Simple::Accessor qw{ url http json retry_at };
 
 # A search stops after 3 s. /api/list gets 2 s, /api/search 5 s, and after a
 # failure git grep answers alone for 60 s, so a hung server costs little.
-use constant MAX_WALL_TIME_NS    => 3_000_000_000;
-use constant LIST_TIMEOUT        => 2;
-use constant SEARCH_TIMEOUT      => 5;
-use constant RETRY_AFTER         => 60;
-use constant FLUSH_TIMER_EXPIRED => 1;
+use constant MAX_WALL_TIME_NS => 3_000_000_000;
+use constant LIST_TIMEOUT     => 2;
+use constant SEARCH_TIMEOUT   => 5;
+use constant RETRY_AFTER      => 60;
+
+# zoekt indexes a skipped file (binary, tiny, too large) as one of these texts
+use constant NOT_INDEXED => map {"NOT-INDEXED: $_"} (
+    'exceeds the maximum size limit',
+    'contains too few trigrams',
+    'contains binary content',
+    'contains too many trigrams',
+    'unknown skip reason',
+);
 
 sub _build_http($self) {
     return HTTP::Tiny->new( timeout => SEARCH_TIMEOUT );
@@ -36,8 +44,8 @@ sub _build_json($self) {
 sub _build_retry_at($self) { return 0 }
 
 # The zoekt query for git grep -l of $search (UTF-8 bytes) in $pathspecs, or undef
-# when zoekt cannot give the same list: a PCRE search, fewer than 3 characters (no
-# trigram), or a case insensitive non-ASCII one (git folds ASCII letters only).
+# when zoekt cannot give the same list: PCRE, under 3 characters, case insensitive
+# non-ASCII (git folds ASCII only), or text of a NOT_INDEXED placeholder.
 sub query ( $search, $flavor, $caseinsensitive, $pathspecs ) {
 
     return undef unless $flavor eq q{--fixed-string};
@@ -45,6 +53,10 @@ sub query ( $search, $flavor, $caseinsensitive, $pathspecs ) {
     my $chars = Encode::decode( 'UTF-8', $search );
     return undef if length($chars) < 3;
     return undef if $caseinsensitive && $chars =~ m{[^\x00-\x7f]};
+    my $needle = $caseinsensitive ? lc $chars : $chars;
+    return undef
+        if grep { index( $caseinsensitive ? lc : $_, $needle ) >= 0 }
+        NOT_INDEXED;
 
     my ( @include, @exclude );
     foreach my $spec (@$pathspecs) {
@@ -135,21 +147,24 @@ sub list_files ( $self, $query, $head, $limit ) {
     my $result = $found->{Result};
     return $self->_fail('zoekt /api/search sent no Result')
         unless ref $result eq 'HASH';
-    my @files = map { $_->{FileName} // '' } @{ $result->{Files} // [] };
+    my $found_files = $result->{Files} // [];
+    return $self->_fail('zoekt /api/search sent no Files list')
+        unless ref $found_files eq 'ARRAY';
+    my @files = map { $_->{FileName} // '' } @$found_files;
 
     # a limit or the timer skipped files: only a list over $limit is usable
     my $cut_short
         = $result->{FilesSkipped}
         || $result->{ShardsSkipped}
-        || $result->{Crashes}
-        || ( $result->{FlushReason} // 0 ) == FLUSH_TIMER_EXPIRED;
+        || $result->{Crashes};
     if ( $cut_short && @files <= $limit ) {
         warn "zoekt search was cut short, using git grep";
         return undef;
     }
 
-    # git quotes a non-ASCII path, and zoekt turns invalid UTF-8 into U+FFFD
-    return undef if grep {m{[^\x00-\x7f]}} @files;
+    # git quotes a path with a control, '"', '\' or non-ASCII character, and
+    # zoekt turns invalid UTF-8 into U+FFFD
+    return undef if grep {m{[^\x20-\x7e]|["\\]}} @files;
 
     return [ sort @files ];
 }

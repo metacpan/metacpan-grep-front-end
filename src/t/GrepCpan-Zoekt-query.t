@@ -44,6 +44,18 @@ ok GrepCpan::Zoekt::query( "D\xc3\x89J\xc3\x80", $fixed, 0, ['distros/'] ),
 is GrepCpan::Zoekt::query( "D\xc3\x89J\xc3\x80", $fixed, 1, ['distros/'] ),
     undef,
     'a case insensitive non-ASCII search goes to git grep';
+
+# zoekt indexes a skipped file as 'NOT-INDEXED: contains binary content' etc.
+foreach
+    my $text ( 'contains', 'binary content', 'few trigrams', 'size limit' )
+{
+    is GrepCpan::Zoekt::query( $text, $fixed, 0, ['distros/'] ), undef,
+        "'$text' could match a skipped file: git grep lists it";
+}
+is GrepCpan::Zoekt::query( 'BINARY', $fixed, 1, ['distros/'] ), undef,
+    '  case insensitive too';
+ok GrepCpan::Zoekt::query( 'BINARY', $fixed, 0, ['distros/'] ),
+    '  a case sensitive search that cannot match uses zoekt';
 is GrepCpan::Zoekt::query( 'use', $fixed, 0, [':!*.md'] ), undef,
     'no include pathspec goes to git grep';
 

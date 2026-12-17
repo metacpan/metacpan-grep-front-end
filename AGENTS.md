@@ -105,15 +105,18 @@ Step 6 reads every file of CPAN, which takes 10 s or more on a cold disk.
 
 - **On and off**: set `GREPCPAN_ZOEKT_URL` (for example `http://127.0.0.1:6070`) to turn it on;
   unset it to turn it off. No code change and no new image.
-- **Scope**: a `--fixed-string` search of 3 characters or more. A PCRE search, a shorter one, and a
-  case-insensitive non-ASCII one (git folds ASCII only) run `git grep`.
+- **Scope**: a `--fixed-string` search of 3 characters or more. These run `git grep`: a PCRE search,
+  a shorter one, a case-insensitive non-ASCII one (git folds ASCII only), and one that is part of
+  the text zoekt stores for a file it skips (`NOT-INDEXED: contains binary content`).
 - **Fallback**: `git grep` runs when the index is not at the `HEAD` of the work tree, the server does
   not answer, a limit or the 3 s timer cut the list short (`FilesSkipped`, `ShardsSkipped`), or a
-  path is not ASCII (git prints it quoted). A server failure or a stale index also makes `git grep`
-  answer alone for 60 s, with one warning. The two engines share the cache files.
-- **Known differences**: zoekt does not index binary files, so a search no longer lists a `.png` or
-  `.tar`. When more files match than `files_git_run_bg`, zoekt answers at once with that many files
-  (the list is flagged incomplete), and they can be other files than the first ones git finds.
+  path holds a character git prints quoted (non-ASCII, a control character, `"` or `\`). A server
+  failure or a stale index also makes `git grep` answer alone for 60 s, with one warning. The two
+  engines share the cache files.
+- **Known differences**: zoekt does not index binary files or files over 100 MB, so a search no
+  longer lists a `.png` or a `.tar`. When more files match than `files_git_run_bg`, zoekt answers at
+  once with that many files (the list is flagged incomplete), and they can be other files than the
+  first ones git finds.
 - **Clean checkout**: zoekt indexes the `HEAD` commit and `git grep` reads the work tree, so the
   repository must have no local change.
 - **Index**: `bin/zoekt-index [repository] [index directory]` (default `/var/zoekt`) indexes `HEAD`

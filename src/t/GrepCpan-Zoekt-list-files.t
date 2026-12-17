@@ -67,12 +67,8 @@ is $zoekt->list_files( 'q', $head, 10 ),
 ($zoekt) = zoekt_with( Files => undef );
 is $zoekt->list_files( 'q', $head, 10 ), [], 'no match: Files is null';
 
-foreach my $cut (
-    [ FilesSkipped  => 5 ],
-    [ ShardsSkipped => 1 ],
-    [ Crashes       => 1 ],
-    [ FlushReason   => 1 ],
-    )
+foreach my $cut ( [ FilesSkipped => 5 ], [ ShardsSkipped => 1 ],
+    [ Crashes => 1 ], )
 {
     ($zoekt) = zoekt_with( Files => [@three], @$cut );
     like warnings {
@@ -95,6 +91,17 @@ is $zoekt->list_files( 'q', $head, 10 ), undef,
     = zoekt_with( Files => [ { FileName => "distros/A/B/caf\x{fffd}.pm" } ] );
 is $zoekt->list_files( 'q', $head, 10 ), undef,
     'a path zoekt could not decode goes to git grep';
+
+foreach my $name ( 'a"b.pm', 'c\\d.pm', "t\tx.pm" ) {
+    ($zoekt) = zoekt_with( Files => [ { FileName => "distros/A/B/$name" } ] );
+    is $zoekt->list_files( 'q', $head, 10 ), undef,
+        "git quotes the path $name: git grep lists it";
+}
+
+($zoekt) = zoekt_with( Files => { FileName => 'distros/A/B/a.pm' } );
+like warnings {
+    is $zoekt->list_files( 'q', $head, 10 ), undef, 'Files is not a list'
+}, [qr/sent no Files list/], '  with a warning';
 
 my $http = FakeHTTP->new( '/api/list' => listed(), '/api/search' => {} );
 $zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );

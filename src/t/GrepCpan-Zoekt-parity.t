@@ -84,14 +84,16 @@ my $port = IO::Socket::INET->new(
     LocalAddr => '127.0.0.1',
     LocalPort => 0
 )->sockport;
-my $server = fork() // die "fork: $!";
-if ( !$server ) {
-    open( STDOUT, '>', '/dev/null' );
-    open( STDERR, '>', '/dev/null' );
-    exec( $bin{'zoekt-webserver'}, '-index', $index, '-listen',
-        "127.0.0.1:$port", '-html=false', '-rpc' );
-    exit 1;
-}
+
+# start zoekt-webserver with no shell; its log goes to /dev/null
+open( my $saved_err, '>&', \*STDERR )    or die "dup STDERR: $!";
+open( STDERR,        '>',  '/dev/null' ) or die "STDERR: $!";
+my $server = open(
+    my $server_out,    '-|',          $bin{'zoekt-webserver'},
+    '-index',          $index,        '-listen',
+    "127.0.0.1:$port", '-html=false', '-rpc'
+) or die "zoekt-webserver: $!";
+open( STDERR, '>&', $saved_err ) or die "restore STDERR: $!";
 
 # do_search forks: only this process stops the server
 my $test_pid = $$;

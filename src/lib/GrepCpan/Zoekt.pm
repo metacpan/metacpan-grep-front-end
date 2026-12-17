@@ -15,19 +15,25 @@ grep would give; otherwise it returns undef and the caller runs git grep.
 
 =cut
 
-use Simple::Accessor qw{ url http json };
+use Simple::Accessor qw{ url http json retry_at };
 
-# zoekt-webserver stops a search after 5 s; the HTTP call gives up after 10 s
-use constant MAX_WALL_TIME_NS => 5_000_000_000;
-use constant HTTP_TIMEOUT     => 10;
+# A search stops after 3 s. /api/list gets 2 s, /api/search 5 s, and after a
+# failure git grep answers alone for 60 s, so a hung server costs little.
+use constant MAX_WALL_TIME_NS    => 3_000_000_000;
+use constant LIST_TIMEOUT        => 2;
+use constant SEARCH_TIMEOUT      => 5;
+use constant RETRY_AFTER         => 60;
+use constant FLUSH_TIMER_EXPIRED => 1;
 
 sub _build_http($self) {
-    return HTTP::Tiny->new( timeout => HTTP_TIMEOUT );
+    return HTTP::Tiny->new( timeout => SEARCH_TIMEOUT );
 }
 
 sub _build_json($self) {
     return Cpanel::JSON::XS->new->utf8->canonical;
 }
+
+sub _build_retry_at($self) { return 0 }
 
 # The zoekt query for git grep -l of $search (UTF-8 bytes) in $pathspecs, or undef
 # when zoekt cannot give the same list: a PCRE search, fewer than 3 characters (no
@@ -99,19 +105,19 @@ sub _quote($s) {
 }
 
 # The matching files, up to $limit + 1 so the caller can tell a longer list,
-# or undef when the server cannot answer or its index is not at $head (a
-# commit id or a prefix of one): the caller then runs git grep.
+# or undef when zoekt cannot give the list git grep would: the caller then runs
+# git grep. $head is the full commit id git grep reads.
 sub list_files ( $self, $query, $head, $limit ) {
 
-    my $indexed  = $self->_post( '/api/list', { Q => '' } ) // return undef;
-    my @repos    = @{ $indexed->{List}->{Repos} // [] };
+    return undef if time < $self->retry_at;
+
+    my $indexed = $self->_post( '/api/list', { Q => '' }, LIST_TIMEOUT )
+        // return undef;
     my @versions = map { $_->{Version} // '' }
-        map { @{ $_->{Repository}->{Branches} // [] } } @repos;
-    unless ( @versions == 1 && index( $versions[0], $head ) == 0 ) {
-        warn
-            "zoekt index is not at HEAD $head (has: @versions), using git grep";
-        return undef;
-    }
+        map { @{ $_->{Repository}->{Branches} // [] } }
+        @{ $indexed->{List}->{Repos} // [] };
+    return $self->_fail("zoekt index is not at HEAD $head (has: @versions)")
+        unless @versions == 1 && $versions[0] eq $head;
 
     my $found = $self->_post(
         '/api/search',
@@ -122,35 +128,52 @@ sub list_files ( $self, $query, $head, $limit ) {
                 TotalMaxMatchCount => $limit + 1,
                 MaxWallTime        => MAX_WALL_TIME_NS,
             },
-        }
+        },
+        SEARCH_TIMEOUT
     ) // return undef;
 
-    # a search stopped by its time limit or a crashed shard has a partial list
-    my $result = $found->{Result} // {};
-    if (   ( $result->{Duration} // 0 ) >= MAX_WALL_TIME_NS
-        || ( $result->{Crashes} // 0 ) )
-    {
+    my $result = $found->{Result};
+    return $self->_fail('zoekt /api/search sent no Result')
+        unless ref $result eq 'HASH';
+    my @files = map { $_->{FileName} // '' } @{ $result->{Files} // [] };
+
+    # a limit or the timer skipped files: only a list over $limit is usable
+    my $cut_short
+        = $result->{FilesSkipped}
+        || $result->{ShardsSkipped}
+        || $result->{Crashes}
+        || ( $result->{FlushReason} // 0 ) == FLUSH_TIMER_EXPIRED;
+    if ( $cut_short && @files <= $limit ) {
         warn "zoekt search was cut short, using git grep";
         return undef;
     }
 
-    # the rest of the search works on UTF-8 bytes, as git prints them
-    return [ sort map { Encode::encode( 'UTF-8', $_->{FileName} ) }
-            @{ $result->{Files} // [] } ];
+    # git quotes a non-ASCII path, and zoekt turns invalid UTF-8 into U+FFFD
+    return undef if grep {m{[^\x00-\x7f]}} @files;
+
+    return [ sort @files ];
 }
 
-sub _post ( $self, $path, $body ) {
+# warns, and lets git grep answer alone for RETRY_AFTER seconds
+sub _fail ( $self, $message ) {
+    warn "$message, using git grep";
+    $self->retry_at( time + RETRY_AFTER );
+    return undef;
+}
 
+sub _post ( $self, $path, $body, $timeout ) {
+
+    $self->http->timeout($timeout);
     my $response = $self->http->post( $self->url . $path,
         { content => $self->json->encode($body) } );
 
-    unless ( $response->{success} ) {
-        warn "zoekt $path failed: $response->{status} $response->{reason}";
-        return undef;
-    }
+    return $self->_fail(
+        "zoekt $path failed: $response->{status} $response->{reason}")
+        unless $response->{success};
 
     my $data = eval { $self->json->decode( $response->{content} ) };
-    warn "zoekt $path sent no JSON: $@" unless $data;
+    return $self->_fail("zoekt $path sent no JSON object")
+        unless ref $data eq 'HASH';
 
     return $data;
 }

@@ -42,8 +42,12 @@ my %files = (
     'distros/B/Baz-Qux/script/run.pl' => qq{# say hello\nprint "hi";\n},
     'distros/U/Uni-Code/lib/Uni.pm'   =>
         qq{package Uni;\n# caf\xc3\xa9 d\xc3\xa9j\xc3\xa0 vu\nsub hello { 1 }\n1;\n},
-    'distros/Z/Zip-Bin/data/blob.bin' => "binaryword\0\x01\x02 binaryword\n",
-    '.github/workflows/ci.yml'        => qq{# use strict\nhello: 1\n},
+    'distros/Z/Zip-Bin/data/blob.bin'  => "binaryword\0\x01\x02 binaryword\n",
+    'distros/L/Latin-One/lib/Latin.pm' =>
+        qq{package Latin;\n# caf\xe9 use strict\nsub hello { 'HELLO' }\n1;\n},
+    "distros/R/Ru-Name/lib/\xd1\x82.pm" => qq{# uniqname\n},
+    "distros/L/Latin-One/caf\xe9.txt"   => qq{uniqname\n},
+    '.github/workflows/ci.yml'          => qq{# use strict\nhello: 1\n},
 );
 
 foreach my $path ( sort keys %files ) {
@@ -195,7 +199,39 @@ is results( $with_zoekt, search => 'binaryword' ), [ 0, 0 ],
     'zoekt does not list a binary file';
 is results( $with_git, search => 'binaryword' )->[1], 1, 'git grep lists it';
 
-# a commit after the index: the index is stale, git grep answers
+# git quotes a non-ASCII path: git grep lists the files
+$answered = 0;
+is results( $with_zoekt, search => 'uniqname' ),
+    results( $with_git, search => 'uniqname' ),
+    'a non-ASCII path: same results';
+is $answered, 0, '  git grep answered';
+
+# more files than files_git_run_bg: git shows a first page and goes on in the
+# background; zoekt answers at once with files_git_run_bg files, incomplete
+my %small = (
+    %config,
+    limit =>
+        { %{ $config{limit} }, files_per_search => 2, files_git_run_bg => 3 }
+);
+my $small_zoekt = GrepCpan::Grep->new(
+    config => {%small},
+    zoekt  => GrepCpan::Zoekt->new( url => $url )
+);
+foreach my $search ( 'use strict', 'hello' ) {
+    ok results( $with_git, search => $search )->[1] > 3,
+        "'$search' matches more than 3 files";
+    $answered = 0;
+    my $query = $small_zoekt->do_search( search => $search );
+    is [
+        @{$query}{qw{is_incomplete search_in_progress}},
+        $query->{match}{files}
+        ],
+        [ 1, 0, 3 ],
+        '  zoekt lists 3 files, flagged incomplete';
+    is $answered, 1, '  zoekt answered';
+}
+
+# a commit after the index: the same object sees the new HEAD and git answers
 File::Path::make_path("$repo/distros/N/New-One");
 open( my $fh, '>', "$repo/distros/N/New-One/New.pm" ) or die $!;
 print {$fh} "use strict;\n";
@@ -203,17 +239,11 @@ close $fh;
 git(qw{add .});
 git(qw{commit -q -m new});
 
-my $stale = GrepCpan::Grep->new(
-    config => {%config},
-    zoekt  => GrepCpan::Zoekt->new( url => $url )
-);
+my $fresh_git = GrepCpan::Grep->new( config => {%config}, zoekt => 0 );
 $answered = 0;
 my $warnings = warnings {
-    is results( $stale, search => 'use strict' ),
-        results(
-        GrepCpan::Grep->new( config => {%config}, zoekt => 0 ),
-        search => 'use strict'
-        ),
+    is results( $with_zoekt, search => 'use strict' ),
+        results( $fresh_git, search => 'use strict' ),
         'a stale index: same results';
 };
 is $answered, 0, '  git grep answered';
@@ -223,10 +253,15 @@ like $warnings, [qr/zoekt index is not at HEAD/], '  with a warning';
 kill 'TERM', $server;
 waitpid( $server, 0 );
 undef $server;
+my $down = GrepCpan::Grep->new(
+    config => {%config},
+    zoekt  => GrepCpan::Zoekt->new( url => $url )
+);
 $answered = 0;
 $warnings = warnings {
-    is results( $stale, search => 'hello' )->[1], 6,
-        'the server is down: git grep answers';
+    is results( $down, search => 'hello' ),
+        results( $fresh_git, search => 'hello' ),
+        'the server is down: same results';
 };
 is $answered, 0, '  zoekt did not answer';
 like $warnings, [qr/zoekt \/api\/list failed/], '  with a warning';

@@ -737,6 +737,7 @@ sub _get_match_cache(
     my @git_cmd = qw{grep -l};
     push @git_cmd, q{-i} if $caseinsensitive;
     push @git_cmd, $flavor, '-e', $search, q{--}, q{distros/};
+    my $first_pathspec = $#git_cmd;
 
     my @keys_for_cache = (
         $flavor,          $caseinsensitive ? 1 : 0,
@@ -805,8 +806,10 @@ sub _get_match_cache(
 
     my $raw_limit = $self->config()->{limit}->{files_git_run_bg};
 
-    my $list_files = $self->_zoekt_list_files( \@git_cmd, $raw_limit )
-        // $self->run_git_cmd_limit(
+    my @pathspecs = @git_cmd[ $first_pathspec .. $#git_cmd ];
+    my $list_files
+        = $self->_zoekt_list_files( $search, $flavor, $caseinsensitive,
+        \@pathspecs, $raw_limit ) // $self->run_git_cmd_limit(
         cache_file       => $raw_cache_file,
         cmd              => [@git_cmd],     # git command
         limit            => $limit,
@@ -863,20 +866,18 @@ sub _get_match_cache(
 
 # The files git grep -l would list, from the zoekt index, ending with
 # END_OF_FILE_MARKER as a finished git run does; undef runs git grep instead.
-sub _zoekt_list_files ( $self, $git_cmd, $limit ) {
+sub _zoekt_list_files ( $self, $search, $flavor, $caseinsensitive,
+    $pathspecs, $limit )
+{
 
     my $zoekt = $self->zoekt or return undef;
 
-    # grep -l [-i] <flavor> -e <search> -- <pathspecs>: read back the git run
-    my ($dashes) = grep { $git_cmd->[$_] eq q{--} } 0 .. $#$git_cmd;
-    my $caseinsensitive = grep { $_ eq q{-i} } @$git_cmd[ 0 .. $dashes - 4 ];
-    my ( $flavor, $search ) = @$git_cmd[ $dashes - 3, $dashes - 1 ];
-
     my $query = GrepCpan::Zoekt::query( $search, $flavor, $caseinsensitive,
-        [ @$git_cmd[ $dashes + 1 .. $#$git_cmd ] ] ) // return undef;
+        $pathspecs ) // return undef;
 
-    my $files = $zoekt->list_files( $query, $self->HEAD, $limit )
-        // return undef;
+    # git grep reads the work tree as it is now, not $self->HEAD of the start
+    my $head  = $self->git->run(qw{rev-parse HEAD});
+    my $files = $zoekt->list_files( $query, $head, $limit ) // return undef;
     splice( @$files, $limit ) if @$files > $limit;
 
     return [ @$files, END_OF_FILE_MARKER() ];

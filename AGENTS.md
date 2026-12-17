@@ -107,17 +107,23 @@ Step 6 reads every file of CPAN, which takes 10 s or more on a cold disk.
   unset it to turn it off. No code change and no new image.
 - **Scope**: a `--fixed-string` search of 3 characters or more. A PCRE search, a shorter one, and a
   case-insensitive non-ASCII one (git folds ASCII only) run `git grep`.
-- **Fallback**: `git grep` runs, with a warning, when the index is not at `HEAD`, the server does not
-  answer, or the search hits the 5 s server limit. The two engines share the cache files.
+- **Fallback**: `git grep` runs when the index is not at the `HEAD` of the work tree, the server does
+  not answer, a limit or the 3 s timer cut the list short (`FilesSkipped`, `ShardsSkipped`), or a
+  path is not ASCII (git prints it quoted). A server failure or a stale index also makes `git grep`
+  answer alone for 60 s, with one warning. The two engines share the cache files.
 - **Known differences**: zoekt does not index binary files, so a search no longer lists a `.png` or
-  `.tar`. When more files match than `files_git_run_bg`, the first files can differ.
+  `.tar`. When more files match than `files_git_run_bg`, zoekt answers at once with that many files
+  (the list is flagged incomplete), and they can be other files than the first ones git finds.
+- **Clean checkout**: zoekt indexes the `HEAD` commit and `git grep` reads the work tree, so the
+  repository must have no local change.
 - **Index**: `bin/zoekt-index [repository] [index directory]` (default `/var/zoekt`) indexes `HEAD`
   and swaps the index atomically. Run it after each refresh of the repository. The index takes
   about the size of the repository on disk.
 - **Serve**: `zoekt-webserver -index /var/zoekt -listen 127.0.0.1:6070 -html=false -rpc`.
 - **Try it**: `make up-zoekt` (`docker-compose.zoekt.yml`) indexes the lite extract and serves it.
 - **Tests**: `t/GrepCpan-Zoekt-parity.t` compares `do_search` with and without the index; it skips
-  when the zoekt binaries are missing. The `Dockerfile` builds them in a `zoekt` stage.
+  when the zoekt binaries are missing. `t/GrepCpan-Zoekt-list-files.t` covers each fallback with a
+  fake server. The `Dockerfile` builds the zoekt binaries in a `zoekt` stage.
 
 ## Configuration
 

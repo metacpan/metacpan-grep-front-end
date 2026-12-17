@@ -71,7 +71,8 @@ sub zoekt_with (%result) {
     );
 }
 
-my @three = map { { FileName => "distros/A/B/$_.pm" } } qw{c a b};
+my @three
+    = map { { FileName => "distros/A/B/$_.pm", Version => $head } } qw{c a b};
 
 my ($zoekt) = zoekt_with( Files => [@three] );
 is $zoekt->list_files( 'q', $head, 10 ),
@@ -95,24 +96,28 @@ foreach my $cut ( [ FilesSkipped => 5 ], [ ShardsSkipped => 1 ],
         "$cut->[0]: a list longer than the limit is still usable";
 }
 
-($zoekt)
-    = zoekt_with(
-    Files => [ @three, { FileName => "distros/A/B/\x{442}.pm" } ] );
+($zoekt) = zoekt_with(
+    Files => [
+        @three, { FileName => "distros/A/B/\x{442}.pm", Version => $head }
+    ]
+);
 is $zoekt->list_files( 'q', $head, 10 ), undef,
     'a non-ASCII path goes to git grep, which quotes it';
 ($zoekt)
-    = zoekt_with( Files => [ { FileName => "distros/A/B/caf\x{fffd}.pm" } ] );
+    = zoekt_with( Files =>
+        [ { FileName => "distros/A/B/caf\x{fffd}.pm", Version => $head } ] );
 is $zoekt->list_files( 'q', $head, 10 ), undef,
     'a path zoekt could not decode goes to git grep';
 
 ($zoekt)
-    = zoekt_with(
-    Files => [ @three, { FileName => 'distros/A/B/link.pm' } ] );
+    = zoekt_with( Files =>
+        [ @three, { FileName => 'distros/A/B/link.pm', Version => $head } ] );
 is $zoekt->list_files( 'q', $head, 10 ),
     [ map {"distros/A/B/$_.pm"} qw{a b c} ],
     'a symlink is left out, as git grep does';
 ($zoekt) = zoekt_with(
-    Files        => [ @three, { FileName => 'distros/A/B/link.pm' } ],
+    Files =>
+        [ @three, { FileName => 'distros/A/B/link.pm', Version => $head } ],
     FilesSkipped => 1
 );
 like warnings {
@@ -120,8 +125,18 @@ like warnings {
         '  and a cut list is checked without it'
 }, [qr/cut short/], '  with a warning';
 
+($zoekt)
+    = zoekt_with( Files =>
+        [ @three, { FileName => 'distros/A/B/d.pm', Version => 'b' x 40 } ] );
+like warnings {
+    is $zoekt->list_files( 'q', $head, 10 ), undef,
+        'a file from another commit: the index changed during the search'
+}, [qr/index changed/], '  with a warning';
+
 foreach my $name ( 'a"b.pm', 'c\\d.pm', "t\tx.pm" ) {
-    ($zoekt) = zoekt_with( Files => [ { FileName => "distros/A/B/$name" } ] );
+    ($zoekt)
+        = zoekt_with(
+        Files => [ { FileName => "distros/A/B/$name", Version => $head } ] );
     is $zoekt->list_files( 'q', $head, 10 ), undef,
         "git quotes the path $name: git grep lists it";
 }

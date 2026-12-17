@@ -119,7 +119,7 @@ Step 6 reads every file of CPAN, which takes 10 s or more on a cold disk.
   once with that many files (the list is flagged incomplete), and they can be other files than the
   first ones git finds.
 - **Clean checkout**: zoekt indexes the `HEAD` commit and `git grep` reads the work tree, so the
-  repository must have no local change.
+  repository must be a full clone (zoekt skips a tree it cannot read) with no local change.
 - **Index**: `bin/zoekt-index [repository] [index directory]` (default `/var/zoekt`) indexes `HEAD`
   and swaps the index atomically. Run it after each refresh of the repository. The index takes
   about the size of the repository on disk.

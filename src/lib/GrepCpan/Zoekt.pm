@@ -156,6 +156,12 @@ sub list_files ( $self, $query, $head, $limit ) {
     return $self->_fail('zoekt /api/search sent no Files list')
         unless ref $found_files eq 'ARRAY';
 
+    # an index swapped between the two calls answers from another commit
+    if ( grep { ( $_->{Version} // '' ) ne $head } @$found_files ) {
+        warn "zoekt index changed during the search, using git grep";
+        return undef;
+    }
+
     # git grep skips a symlink; zoekt indexes the path it points to as text
     my @files = grep { !-l $self->root . "/$_" }
         map { $_->{FileName} // '' } @$found_files;

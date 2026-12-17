@@ -45,6 +45,14 @@ is GrepCpan::Zoekt::query( "D\xc3\x89J\xc3\x80", $fixed, 1, ['distros/'] ),
     undef,
     'a case insensitive non-ASCII search goes to git grep';
 
+# zoekt also folds k to U+212A and s to U+017F; git folds ASCII only
+foreach my $text ( 'kelvin', 'SWEET', 'use strict' ) {
+    is GrepCpan::Zoekt::query( $text, $fixed, 1, ['distros/'] ), undef,
+        "'$text' case insensitive: git grep lists it";
+    ok GrepCpan::Zoekt::query( $text, $fixed, 0, ['distros/'] ),
+        "'$text' case sensitive uses zoekt";
+}
+
 # zoekt indexes a skipped file as 'NOT-INDEXED: contains binary content' etc.
 foreach
     my $text ( 'contains', 'binary content', 'few trigrams', 'size limit' )

@@ -15,7 +15,7 @@ grep would give; otherwise it returns undef and the caller runs git grep.
 
 =cut
 
-use Simple::Accessor qw{ url http json retry_at };
+use Simple::Accessor qw{ url root http json retry_at };
 
 # A search stops after 3 s. /api/list gets 2 s, /api/search 5 s, and after a
 # failure git grep answers alone for 60 s, so a hung server costs little.
@@ -43,16 +43,21 @@ sub _build_json($self) {
 
 sub _build_retry_at($self) { return 0 }
 
+sub _build_root($self) {
+    die 'root, the work tree git grep reads, is required';
+}
+
 # The zoekt query for git grep -l of $search (UTF-8 bytes) in $pathspecs, or undef
 # when zoekt cannot give the same list: PCRE, under 3 characters, case insensitive
-# non-ASCII (git folds ASCII only), or text of a NOT_INDEXED placeholder.
+# with non-ASCII, 'k' or 's' (zoekt also folds them to U+212A and U+017F; git folds
+# ASCII only), or text of a NOT_INDEXED placeholder.
 sub query ( $search, $flavor, $caseinsensitive, $pathspecs ) {
 
     return undef unless $flavor eq q{--fixed-string};
 
     my $chars = Encode::decode( 'UTF-8', $search );
     return undef if length($chars) < 3;
-    return undef if $caseinsensitive && $chars =~ m{[^\x00-\x7f]};
+    return undef if $caseinsensitive && $chars =~ m{[^\x00-\x7f]|[kKsS]};
     my $needle = $caseinsensitive ? lc $chars : $chars;
     return undef
         if grep { index( $caseinsensitive ? lc : $_, $needle ) >= 0 }
@@ -150,7 +155,10 @@ sub list_files ( $self, $query, $head, $limit ) {
     my $found_files = $result->{Files} // [];
     return $self->_fail('zoekt /api/search sent no Files list')
         unless ref $found_files eq 'ARRAY';
-    my @files = map { $_->{FileName} // '' } @$found_files;
+
+    # git grep skips a symlink; zoekt indexes the path it points to as text
+    my @files = grep { !-l $self->root . "/$_" }
+        map { $_->{FileName} // '' } @$found_files;
 
     # a limit or the timer skipped files: only a list over $limit is usable
     my $cut_short

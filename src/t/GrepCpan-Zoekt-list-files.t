@@ -7,10 +7,17 @@ use Test2::Plugin::NoWarnings;
 
 use GrepCpan::Zoekt;
 use Cpanel::JSON::XS ();
+use File::Path       ();
+use File::Temp       ();
 
 # list_files returns a list only when it is the one git grep would give
 
 my $head = 'a' x 40;
+
+# the work tree: distros/A/B/link.pm is a symlink
+my $root = File::Temp->newdir( 'zoekt-root-XXXXXX', TMPDIR => 1 );
+File::Path::make_path("$root/distros/A/B");
+symlink( 'a.pm', "$root/distros/A/B/link.pm" ) or die $!;
 my $json = Cpanel::JSON::XS->new->utf8;
 
 # a fake HTTP::Tiny: answers each path from %reply, and counts the calls
@@ -54,8 +61,14 @@ sub zoekt_with (%result) {
         '/api/list'   => listed(),
         '/api/search' => { Result => {%result} },
     );
-    return ( GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http ),
-        $http );
+    return (
+        GrepCpan::Zoekt->new(
+            url  => 'http://zoekt',
+            root => $root,
+            http => $http
+        ),
+        $http
+    );
 }
 
 my @three = map { { FileName => "distros/A/B/$_.pm" } } qw{c a b};
@@ -92,6 +105,21 @@ is $zoekt->list_files( 'q', $head, 10 ), undef,
 is $zoekt->list_files( 'q', $head, 10 ), undef,
     'a path zoekt could not decode goes to git grep';
 
+($zoekt)
+    = zoekt_with(
+    Files => [ @three, { FileName => 'distros/A/B/link.pm' } ] );
+is $zoekt->list_files( 'q', $head, 10 ),
+    [ map {"distros/A/B/$_.pm"} qw{a b c} ],
+    'a symlink is left out, as git grep does';
+($zoekt) = zoekt_with(
+    Files        => [ @three, { FileName => 'distros/A/B/link.pm' } ],
+    FilesSkipped => 1
+);
+like warnings {
+    is $zoekt->list_files( 'q', $head, 3 ), undef,
+        '  and a cut list is checked without it'
+}, [qr/cut short/], '  with a warning';
+
 foreach my $name ( 'a"b.pm', 'c\\d.pm', "t\tx.pm" ) {
     ($zoekt) = zoekt_with( Files => [ { FileName => "distros/A/B/$name" } ] );
     is $zoekt->list_files( 'q', $head, 10 ), undef,
@@ -104,27 +132,43 @@ like warnings {
 }, [qr/sent no Files list/], '  with a warning';
 
 my $http = FakeHTTP->new( '/api/list' => listed(), '/api/search' => {} );
-$zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );
+$zoekt = GrepCpan::Zoekt->new(
+    url  => 'http://zoekt',
+    root => $root,
+    http => $http
+);
 like warnings {
     is $zoekt->list_files( 'q', $head, 10 ), undef, 'a reply with no Result'
 }, [qr/sent no Result/], '  with a warning';
 
 $http  = FakeHTTP->new( '/api/list' => listed(), '/api/search' => [] );
-$zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );
+$zoekt = GrepCpan::Zoekt->new(
+    url  => 'http://zoekt',
+    root => $root,
+    http => $http
+);
 like warnings {
     is $zoekt->list_files( 'q', $head, 10 ), undef,
         'a reply that is not an object'
 }, [qr/sent no JSON object/], '  with a warning';
 
 $http  = FakeHTTP->new( '/api/list' => listed( 'b' x 40 ) );
-$zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );
+$zoekt = GrepCpan::Zoekt->new(
+    url  => 'http://zoekt',
+    root => $root,
+    http => $http
+);
 like warnings {
     is $zoekt->list_files( 'q', $head, 10 ), undef,
         'an index at another commit'
 }, [qr/zoekt index is not at HEAD/], '  with a warning';
 
 $http  = FakeHTTP->new( '/api/list' => listed( substr( $head, 0, 7 ) ) );
-$zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );
+$zoekt = GrepCpan::Zoekt->new(
+    url  => 'http://zoekt',
+    root => $root,
+    http => $http
+);
 like warnings {
     is $zoekt->list_files( 'q', $head, 10 ), undef,
         'a short commit id does not match'
@@ -132,7 +176,11 @@ like warnings {
 
 $http = FakeHTTP->new(
     '/api/list' => { success => 0, status => 599, reason => 'timeout' } );
-$zoekt = GrepCpan::Zoekt->new( url => 'http://zoekt', http => $http );
+$zoekt = GrepCpan::Zoekt->new(
+    url  => 'http://zoekt',
+    root => $root,
+    http => $http
+);
 like warnings {
     is $zoekt->list_files( 'q', $head, 10 ), undef,
         'the server does not answer'

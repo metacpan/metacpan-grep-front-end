@@ -69,7 +69,7 @@ sub _build_zoekt($self) {
     my $url = $ENV{GREPCPAN_ZOEKT_URL};
     return 0 unless length( $url // q{} );
 
-    return GrepCpan::Zoekt->new( url => $url );
+    return GrepCpan::Zoekt->new( url => $url, root => $self->git->work_tree );
 }
 
 sub _build_HEAD($self) {

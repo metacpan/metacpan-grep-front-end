@@ -49,7 +49,9 @@ my %files = (
     "distros/L/Latin-One/caf\xe9.txt"   => qq{uniqname\n},
     'distros/Q/Quote-Name/a"b.pm'       => qq{quotename\n},
     'distros/T/Tiny/lib/x'              => 'ab',
-    '.github/workflows/ci.yml'          => qq{# use strict\nhello: 1\n},
+    'distros/F/Fold-Text/lib/Fold.pm'   =>
+        "# \xc5\xbftrict \xc5\xbfweet \xe2\x84\xaaelvin\n",
+    '.github/workflows/ci.yml' => qq{# use strict\nhello: 1\n},
 );
 
 foreach my $path ( sort keys %files ) {
@@ -65,6 +67,10 @@ sub git (@args) {
         'user.email=t@t', @args ) == 0
         or die "git @args failed";
 }
+
+# git grep skips a symlink; zoekt indexes its target path as text
+symlink( 'Foo/symtarget', "$repo/distros/F/Foo-Bar/lib/link.pm" ) or die $!;
+
 git(qw{init -q});
 git(qw{add .});
 git(qw{commit -q -m fixture});
@@ -118,7 +124,7 @@ my %config = (
 my $with_git   = GrepCpan::Grep->new( config => {%config}, zoekt => 0 );
 my $with_zoekt = GrepCpan::Grep->new(
     config => {%config},
-    zoekt  => GrepCpan::Zoekt->new( url => $url )
+    zoekt  => GrepCpan::Zoekt->new( url => $url, root => $repo )
 );
 
 # count the searches zoekt answered, to prove the zoekt path ran
@@ -157,7 +163,8 @@ sub same_results ( $name, %opts ) {
         = GrepCpan::Grep::_get_git_grep_flavor( $opts{search} ) eq
         q{--fixed-string}
         && length( $opts{search} ) >= 3
-        && !( $opts{caseinsensitive} && $opts{search} =~ m{[^\x00-\x7f]} );
+        && !( $opts{caseinsensitive}
+        && $opts{search} =~ m{[^\x00-\x7f]|[kKsS]} );
     is $got, $expect, $name;
     is $answered ? 1 : 0, $uses_zoekt ? 1 : 0,
         $uses_zoekt ? "  zoekt answered" : "  git grep answered";
@@ -166,7 +173,8 @@ sub same_results ( $name, %opts ) {
 foreach my $search (
     'use strict',     'hello',   'Hello',   'HELLO',
     'Foo::Bar',       q{"Hello}, 'strict;', "caf\x{e9}",
-    "D\x{c9}J\x{c0}", 'hi',      'hel+o'
+    "D\x{c9}J\x{c0}", 'hi',      'hel+o',   'sweet',
+    'kelvin',         'symtarget'
     )
 {
     foreach my $ci ( 0, 1 ) {
@@ -221,7 +229,7 @@ my %small = (
 );
 my $small_zoekt = GrepCpan::Grep->new(
     config => {%small},
-    zoekt  => GrepCpan::Zoekt->new( url => $url )
+    zoekt  => GrepCpan::Zoekt->new( url => $url, root => $repo )
 );
 foreach my $search ( 'use strict', 'hello' ) {
     ok results( $with_git, search => $search )->[1] > 3,
@@ -261,7 +269,7 @@ waitpid( $server, 0 );
 undef $server;
 my $down = GrepCpan::Grep->new(
     config => {%config},
-    zoekt  => GrepCpan::Zoekt->new( url => $url )
+    zoekt  => GrepCpan::Zoekt->new( url => $url, root => $repo )
 );
 $answered = 0;
 $warnings = warnings {

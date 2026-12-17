@@ -1,5 +1,5 @@
 
-.PHONY: all up-dev up-prod up test test-setup t design-system
+.PHONY: all up-dev up-prod up up-zoekt test test-setup t design-system
 
 APP_ENV ?= development
 DOCKER_ENV := $(if $(filter $(APP_ENV),test-setup),test,$(APP_ENV))
@@ -34,6 +34,10 @@ up:
 
 up-dev:
 	$(MAKE) up APP_ENV=development
+
+# the development site with a zoekt index listing the matching files
+up-zoekt: cpan-lite
+	$(MAKE) up COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml:docker-compose.zoekt.yml
 
 up-prod:
 	$(MAKE) up APP_ENV=production

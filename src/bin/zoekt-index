@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Usage: zoekt-index [repository] [index directory]
+# Builds or refreshes the zoekt index of the CPAN git repository at HEAD.
+# Run it after each refresh of the repository; it swaps the index atomically.
+set -euo pipefail
+
+repo="${1:-/metacpan-cpan-extracted}"
+index="${2:-${ZOEKT_INDEX_DIR:-/var/zoekt}}"
+
+# -max_trigram_count and -file_limit index every text file git grep reads
+exec zoekt-git-index \
+    -index "$index" \
+    -branches HEAD \
+    -prefix '' \
+    -disable_ctags \
+    -max_trigram_count 10000000 \
+    -file_limit 104857600 \
+    "$repo"

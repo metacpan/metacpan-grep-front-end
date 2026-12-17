@@ -1,4 +1,16 @@
 ##
+##  zoekt: the trigram index that can list the matching files (off by default)
+##
+
+FROM golang:1.26-bookworm AS zoekt
+SHELL [ "/bin/bash", "-eo", "pipefail", "-c" ]
+
+ARG ZOEKT_VERSION=7b032f67ffad36d228a7f793ab90c3b1acd920c1
+RUN CGO_ENABLED=0 GOBIN=/out go install -trimpath \
+        github.com/sourcegraph/zoekt/cmd/zoekt-git-index@${ZOEKT_VERSION} \
+        github.com/sourcegraph/zoekt/cmd/zoekt-webserver@${ZOEKT_VERSION}
+
+##
 ##  Temporary image for installing metacpan packages
 ##
 
@@ -38,6 +50,8 @@ ARG PLACKUP_ARGS="--port 3000"
 # Runtime
 ENV APP_ENV=$APP_ENV
 ENV PLACKUP_ARGS=$PLACKUP_ARGS
+
+COPY --from=zoekt /out/ /usr/local/bin/
 
 # .dockerignore is used to exclude files from the build context
 COPY src/ ./
